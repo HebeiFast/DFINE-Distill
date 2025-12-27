@@ -1,0 +1,68 @@
+__include__: [
+  '../dfine/dfine_hgnetv2_l_coco.yml',
+  '../base/rtv4.yml'
+]
+
+output_dir: ./outputs/rtv4_hgnetv2_l_coco
+
+teacher_model:
+  type: "DINOv3TeacherModel"
+  dinov3_repo_path: dinov3/
+  dinov3_weights_path: pretrain/dinov3_vitb16_pretrain_lvd1689m.pth
+  patch_size: 16
+  mean: [0.485, 0.456, 0.406]
+  std: [0.229, 0.224, 0.225]
+  # LoRA 微调配置
+  use_lora: False
+  lora_rank: 8           # LoRA 秩，越大容量越大但参数也越多
+  lora_alpha: 16.0       # LoRA 缩放因子
+  lora_dropout: 0.05     # LoRA dropout
+  lora_target_modules: ['qkv', 'proj']  # 目标模块：attention 的 qkv 和 output projection
+
+# ========== HybridEncoder 多尺度 Teacher 配置 ==========
+# 设计原则：
+#   1. Teacher分支完全独立于Student，不与Student特征融合
+#   2. 从 DINOv3 的 S32 特征上采样生成 S16/S8
+#   3. 完全独立的 [S8, S16, S32] 经过 FPN/PAN 生成 cross_modal_outs
+HybridEncoder:
+  distill_teacher_dim: 768     # DINOv3 输出维度 (用于 Cosine Loss)
+  cross_modal_teacher_dim: 768 # DINOv3 输入维度
+  dinov3_multi_scale: True     # 启用多尺度 Teacher (从 S32 上采样生成 S16/S8)
+
+RTv4Criterion:
+  weight_dict:
+    loss_distill: 15.0
+  distill_adaptive_params:
+    enabled: True
+    rho: 2
+    delta: 0.1
+    default_weight: 15
+
+optimizer:
+  type: AdamW
+  params:
+    -
+      params: '^(?=.*backbone)(?!.*norm|bn).*$'
+      lr: 0.000025
+    -
+      params: '^(?=.*(?:encoder|decoder))(?=.*(?:norm|bn)).*$'
+      weight_decay: 0.
+
+  lr: 0.0005
+  betas: [0.9, 0.999]
+  weight_decay: 0.000125
+
+epoches: 58
+
+flat_epoch: 29
+no_aug_epoch: 8
+
+train_dataloader:
+  dataset:
+    transforms:
+      policy:
+        epoch: [4, 29, 50]
+
+  collate_fn:
+    mixup_epochs: [4, 29]
+    stop_epoch: 50

@@ -1,0 +1,35 @@
+\begin{figure*}[ht!]
+% \vskip -0.1in
+\begin{center}
+\centering
+     \begin{subfigure}[b]{0.23\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/sit-xl-2_lp_vs_fid_100K.png}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.23\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/sit-b-2_lp_vs_fid_100K.png}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.23\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/sit-xl-2_lds_vs_fid_100K.png}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.23\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/sit-b-2_lds_vs_fid_100K.png}
+     \end{subfigure}
+\vskip -0.15in
+\caption{\textbf{Spatial structure better correlates with generation quality than linear probing.}
+Correlation analysis across 27 vision encoders. 
+\textbf{Left two:} Linear probing accuracy vs FID for SiT-XL-2 (Pearson $r = -0.26$) and SiT-B-2 ($r = -0.12$) shows weak correlation.
+\textbf{Right two:} Spatial structure (LDS) vs FID for SiT-XL-2 ($r = -0.85$) and SiT-B-2 ($r = -0.89$) shows strong correlation. 
+% Lower FID indicates better generation quality.
+See Figure~\ref{fig:ssm_appendix} in Appendix for detailed plots with encoder labels.
+}
+\label{fig:ssm_correlation}
+\end{center}
+% \vskip -0.2in
+\end{figure*}

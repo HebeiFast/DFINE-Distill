@@ -1,0 +1,94 @@
+\section{Spatial Structure Matters More}
+\label{sec:method}
+
+
+We hypothesize that spatial structure, rather than global information, drives the generation performance with a target representation. To quantify this, we first consider several straightforward metrics to measure the spatial self-similarity structure \citep{selfsimilarity2007eli} of target representations. We then show that all spatial structure metrics not only correlate much higher with gFID than ImageNet-1K accuracy, but can be also used to explain previously unexplained observations in \sref{sec:analysis}.
+
+
+\textbf{Measuring spatial self-similarity structure.}
+Given an image $\mathcal{I}$ and vision encoder $\mathcal{E}$, we define:
+\begin{itemize}[leftmargin=*,itemsep=0mm,topsep=-0.5mm]
+
+\item \textit{Self-similarity}. Let $\mathcal{X}=\mathcal{E}(\mathcal{I})\in\mathbb{R}^{T\times D}$ be the extract patch representations, with $T=H\times W$ patches.
+% (patch index set $[T]$)
+Let kernel $K_{\mathcal{X}}(\cdot, \cdot) \in \mathbb{R}$ measure appearance self-similarity \citep{selfsimilarity2007eli} between patch tokens. Here, we use the cosine kernel 
+$K_{\mathcal{X}}(t,t')=\tfrac{\langle\mathbf{x}_t,\mathbf{x}_{t'}\rangle}{\|\mathbf{x}_t\|_2\|\mathbf{x}_{t'}\|_2}$.
+
+\item \textit{Spatial distance}. Let $\mathcal{P} \in \mathbb{N}^{T\times 2}$ be the spatial location of each of the $T$ tokens in coordinate space and $d(\cdot, \cdot) \in \mathbb{N}$ be the Manhattan distance between pairs of tokens.
+
+\end{itemize}
+
+We then measure \emph{spatial} self-similarity metric as how self-similarity $K_{\mathcal{X}}$ 
+% $m:\mathcal{K}\times\mathcal{D}\to\mathbb{R}$ measures how self-similarity $K$ 
+varies with lattice distance $d$ between patch tokens. Intuitively, larger values indicate stronger spatial organization (closer patches more similar to each other than patches further away). By default, we use a simple correlogram contrast (local \textit{vs}.\ distant) metric \citep{huang1997correlogram}:
+\[
+\mathrm{LDS}(\mathcal{X}, \mathcal{P})=\mathbb{E}_{d(t,t') \in (0, r_{\mathrm{near}})}K_{\mathcal{X}}(t,t')
+-
+\mathbb{E}_{d(t,t')\ge r_{\mathrm{far}}}K_{\mathcal{X}}(t,t').
+\]
+
+The final spatial self-similarity score (LDS) is computed as the expectation over patch representation $\mathcal{X}$. We use $r_\text{near} = r_\text{far} = H/2$ here, though we found correlation to be robust to their exact choices.
+Please see Appendix~\ref{sec:ssm_metrics} for exact details and alternative spatial metrics (CDS, SRSS, RMSC) which also perform effectively (see Fig.~\ref{fig:lp_vs_spatial_metrics}).
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Correlation with generation performance
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Spatial structure correlates much higher with generation performance than linear probing.}
+We next perform large-scale correlation analysis across 27 diverse vision encoders. As shown in Figure~\ref{fig:lp_vs_spatial_metrics}, we find that while typically used linear probing shows very weak correlation (Pearson $|r| = 0.26$), all SSM metrics show much higher correlation with generation performance (Pearson $|r| > 0.85$).
+
+\textbf{Generalization across model scales.}
+We verify the correlation across different model scales (SiT-B, SiT-L, SiT-XL) in Figure~\ref{fig:correlation_model_sizes}. Linear probing shows weak correlation across model scales ($|r| < 0.306$), while spatial structure shows much higher correlation with generation performance ($|r| > 0.826$).
+
+\input{figures/fig_lp_vs_spatial_metrics}
+
+
+\finding{2}{\begin{itemize}[leftmargin=*]
+    \item \textbf{Finding 2.} 
+    \textit{Spatial structure correlates much higher with generation performance than linear probing. We next use spatial metrics to explain previously unexplained trends.}
+\end{itemize}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results across encoder sizes
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Spatial structure can explain previously unexplained trends.}
+As discussed in \sref{sec:analysis}, global performance (ImageNet-1K accuracy) does not serve as a predictive measure of effectiveness for representation alignment. We find that instead the above spatial metrics serve as better predictors.
+
+(1) \emph{PE-Spatial-B vs PE-Core-G}: Figure~\ref{fig:anecdotal_comparison_v3} shows that PE-Core-G achieves much higher ImageNet-1K accuracy (82.8\% vs 53.1\%), but performs worse when used as target representation for REPA (FID 32.3 vs 22.0). Looking at spatial structure metric makes things clearer. As seen in Figure~\ref{fig:anecdotal_comparison_v3}, despite lower global performance, PE-Spatial-B shows much better spatial structure than PE-Core-G; leading to better generation performance as observed.
+
+(2) \emph{SAM2 outperforms ``better'' vision encoders}: \sref{sec:analysis} shows that while SAM2 achieves much lower ImageNet-1K accuracy (24.1\%), it leads to better generation than encoders with $\sim60\%$ higher accuracy. As in Fig.~\ref{fig:controlled_experiments}a; these gains can be directly explained through SAM2's better spatial structure.
+
+(3) \emph{Larger models in same encoder family underperform}: As shown in Fig.~\ref{fig:controlled_experiments}b, while larger models in same encoder family show better ImageNet-1K accuracy, they can have worse spatial structure, leading to worse generation performance with REPA. This also aligns with observations from \cite{repa}, where they find that larger models can have similar or worse generation performance.
+
+4) \emph{Adding global information to patch tokens via CLS token hurts generation}: In Figure~\ref{fig:controlled_experiments}c, we observe that increasing global information by mixing the CLS token with patch tokens improves global performance. However, mixing CLS token reduces spatial contrast among patch tokens. This leads to patch tokens having high similarity with otherwise unrelated tokens (\eg, from foreground object to background). The reduced spatial structure thus leads to worse generation performance.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% if spatial structure matters more, can we use vgg, sift or hog for REPA
+% surprisingly yes
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{wrapfigure}{r}{0.26\columnwidth}
+\vspace{-10pt}
+\centering
+\includegraphics[width=0.25\columnwidth]{assets/gfid_sift_hog.png}
+% \caption{\small gFID ($\downarrow$) with different features. Classical (SIFT, HOG) work comparably to neural features.}
+\label{fig:gfid_sift_hog}
+\vspace{-15pt}
+\end{wrapfigure}
+\textbf{If spatial structure matters more, can we use SIFT or HOG features for REPA?} Surprisingly, yes. We find that while certainly not the best, classical spatial features like SIFT \citep{sift}, HOG \citep{hog} and intermediate VGG features \citep{vgg} all lead to performance gains with REPA. This provides further evidence that representation alignment can benefit from spatial features alone without need for additional global information.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% can we use spatial metrics to explain gains with REPA
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{wrapfigure}{r}{0.21\columnwidth}
+    \vspace{-10pt}
+    \centering
+    \includegraphics[width=0.2\columnwidth]{assets/ssm-explains-repa.png}
+    % \caption{\small gFID ($\downarrow$) with different features. Classical (SIFT, HOG) work comparably to neural features.}
+    \label{fig:ssm_explains_repa}
+    \vspace{-15pt}
+    \end{wrapfigure}
+    \textbf{Can we use spatial metrics to explain gains with REPA?} Yes. As shown, the introduced spatial metrics can be used to explain both gains with REPA as well as our improved training recipe (iREPA) which we introduce next in \sref{sec:experiments}.
+
+\input{figures/fig_correlation_model_sizes}

@@ -1,0 +1,150 @@
+\section{\textit{i}REPA: Improving Representation Alignment by Accentuating what Matters}
+\label{sec:experiments}
+
+
+To further investigate the role of spatial structure in representation alignment, we introduce two straightforward modifications to the original REPA training recipe, which enhance the transfer of spatial features from the teacher (vision encoder) to the student (diffusion transformer) model.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Lightweight projection layer
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Convolutional projection layer instead of MLP.}
+The standard REPA approach uses a 3-layer MLP projection to map diffusion feature dimensions to that of the external representation. However, as shown in Figure~\ref{fig:combined_proj_norm_viz}a, we observe that this projection is lossy and diminishes the spatial contrast between patch tokens. 
+We therefore replace the MLP with a lightweight convolutional layer (kernel size 3, padding 1), that operates directly on the spatial grid. 
+The convolutional structure naturally preserves local spatial relationships through its inductive bias.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Spatial normalization layer
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Spatial normalization layer.} Similar to \citet{simeoni2025dinov3}, we find that patch tokens of pretrained vision encoders consist of a significant global component. This is evidenced by the high linear probing scores for the mean of patch tokens (Figure~\ref{fig:mean_patch_global}). Also, we see in Figure~\ref{fig:combined_proj_norm_viz}b that while mixing of this global information (mean of patch tokens) with the patch tokens helps improve global performance, 
+it reduces the spatial contrast between individual patch tokens. This leads tokens (e.g., foreground object) showing high similarity with otherwise unrelated tokens (e.g., background).
+
+Given results from \sref{sec:method}, we hypothesize that we can sacrifice this global information (mean of patch tokens) to improve the spatial contrast between the patch tokens. The improved contrast should provide better spatial signal (pairwise similarity between patch tokens) | leading to better REPA performance. To this end, we add a simple spatial normalization layer \citep{ulyanov2016instance} to the patch tokens of the target representation:
+\vspace{-0.1in}
+\begin{align*}
+    \mathbf{y} = \frac{\mathbf{x} - \gamma \mathbb{E}[\mathbf{x}]}{\sqrt{\text{Var}[\mathbf{x}] + \epsilon}},
+\end{align*}
+% \vspace{-0.1in}
+where $\mathbf{x} \in \mathbb{R}^{B \times T \times D}$ represents the patch tokens, the expectation and variance are computed across the spatial dimension, and $\epsilon = 10^{-6}$ for numerical stability. 
+
+
+
+\begin{algorithm}[!h]
+\caption{Summary of key iREPA modifications to standard REPA training}
+\label{alg:irepa_code}
+\begin{lstlisting}
+# 1. Conv projection instead of MLP
+proj_layer = nn.Conv2d(D_in, D_out, kernel_size=3, padding=1)
+
+# 2. Spatial normalization on encoder features [B, T, D]
+x = x - gamma * x.mean(dim=1, keepdim=True)
+x = x / (x.std(dim=1, keepdim=True) + 1e-6)
+\end{lstlisting}
+\end{algorithm}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Experiments}
+\label{subsec:experiments}
+
+In this section, we validate the performance of the improved training recipe through extensive experiments on Imagenet $256 \times 256$. In particular, we investigate the following research questions:
+\begin{itemize}[leftmargin=*,itemsep=0mm]
+\item Can iREPA consistently improve the convergence speed of diffusion transformers over REPA across diverse external representations? (Figure~\ref{fig:convergence_analysis}, \ref{fig:irepa-improvements-v2},  \ref{fig:encoder_ablation}, \ref{fig:encoder_depth_variation}, \ref{fig:convergence_analysis_appendix})
+\item Is iREPA scalable in terms of model size and generalize across variations in training settings? (Table~\ref{tab:model_encoder_depth} [a,b,c], \ref{tab:components}, \ref{tab:system_results}, \ref{tab:sit_b2_encoders}, \ref{tab:sit_l2_encoders}, and, Figure~\ref{fig:encoder_ablation}, \ref{fig:projection_comparison})
+\item Does iREPA generalize across more recent representation alignment methods such as REPA-E \citep{repae}, MeanFlow w/ REPA \citep{meanflow}?  and pixel-space diffusion models such as JiT w/ REPA \citep{li2025back}? (Table~\ref{tab:repa_e_and_meanflow} [a,b])
+\end{itemize}
+
+
+\input{figures/fig_combined_proj_norm_viz}
+
+
+\sethlcolor{black!10}
+\hl{\textbf{Convergence Speed.}}
+We evaluate the convergence behavior of iREPA across diverse vision encoders (DINOv3-B, WebSSL-1B, PE-Core-G, CLIP-L, MoCov3, PE-Lang-G), and model sizes (SiT-XL/2 and SiT-B/2). Results are shown in Fig.~\ref{fig:convergence_analysis}. We find that 
+iREPA consistently helps achieve faster convergence over baseline REPA across variations in both target representation and model sizes.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results across encoders 
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\sethlcolor{red!10}
+\hl{\textbf{Target representation.}}
+We analyze the generalization of iREPA across different vision encoders in Fig.~\ref{fig:irepa-improvements-v2} and Table~\ref{tab:system_results}.
+We observe that iREPA consistently improves the generation quality across all vision encoders. Additional comparisons across all 27 encoders are provided in Appendix~\ref{sec:encoder_variation_appendix}, \ref{sec:comprehensive_encoders}.
+
+\input{tables/tab_model_encoder_depth}
+
+\input{figures/fig_convergence_analysis}
+% \input{figures/fig_irepa_improvements}
+\input{figures/fig_irepa_improvements-v2}
+
+\input{figures/fig_convergence_jit}
+
+\input{tables/tab_components}
+\input{tables/tab_repa_e_and_meanflow}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results across encoder sizes
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\sethlcolor{blue!10}
+\hl{\textbf{Encoder size.}}
+We analyze the generalization of iREPA across different encoder sizes. Table~\ref{tab:model_encoder_depth}a shows results analyzing generalization of iREPA across different encoder sizes; PE-B (90M), PE-L (320M), PE-G (1.88B). 
+% All results are shown with SiT-XL/2 at 100K iterations.
+% As discussed in \sref{sec:analysis}, we observe that baseline REPA performance can be worse for larger encoder sizes. 
+We see that use of iREPA consistently helps improve the performance across all encoder sizes. Interestingly, the percentage improvement also increases with increasing encoder size (22.2\% for PE-B, 38.8\% for PE-L, 39.6\% for PE-G).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results across model sizes
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\sethlcolor{green!10}
+\hl{\textbf{Scalability.}}
+We analyze the scalability of iREPA across different model scales in Table~\ref{tab:model_encoder_depth}b. 
+We observe that the spatial improvements not only consistently improve performance, but larger percentage gains are seen with larger models; showing that spatial improvements are scalable with model size. 
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Results across encoder depth
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\sethlcolor{cyan!10}
+\hl{\textbf{Encoder depth.}}
+Table~\ref{tab:model_encoder_depth}c analyzes generalization of iREPA across different alignment depths. All results are with SiT-B/2 at 100K iterations using DINOv3-B as target representation. We observe consistent improvements over baseline REPA across different alignment depths.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% role of different components
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\sethlcolor{yellow!10}
+\hl{\textbf{Abalation on different components.}}
+We also study the role of different components in iREPA in Table~\ref{tab:components}. We observe that both spatial normalization and  convolution projection layer significantly improve the generation quality over baseline REPA; with the best results achieved by using both. 
+% Qualitative visualization on impact of each component is also provided in Figure~\ref{fig:combined_proj_norm_viz} and~\ref{fig:projection_comparison}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Variation in training recipes
+% repa, repa-e, meanflow with repa
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\sethlcolor{Plum!10}
+\hl{\textbf{Training recipe.}}
+Lastly, we analyze the generalization of iREPA across different training recipes such as REPA-E~\citep{repae} and MeanFlow w/ REPA \citep{meanflow}. Table~\ref{tab:repa_e_and_meanflow} shows that spatial improvements with iREPA lead to convergence gains across different training recipes. 
+% Detailed results are provided in Appendix~\ref{sec:detailed_results}.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Classifier-free guidance results
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\sethlcolor{red!10}
+\hl{\textbf{Classifier-free guidance.}}
+We evaluate the generation quality of iREPA with CFG in Table~\ref{tab:system_results}. presents results across different vision encoders at 400K training iterations. We find that across different encoders, iREPA leads to faster convergence both with and without classifier-free guidance.
+
+\sethlcolor{orange!10}
+\hl{\textbf{Pixel-space diffusion (JiT).}}
+We also evaluate iREPA on pixel-space diffusion models such as JiT-B~\citep{li2025back}. Figure~\ref{fig:convergence_jit} shows results across with both REPA and iREPA using JiT \citep{li2025back}. We observe that accentuating transfer of spatial information consistently achieves faster convergence with REPA across various vision encoders (e.g., DiNOv2, DiNOv3, PE \etc).
+
+
+\input{tables/tab_system_results.tex}
+
+
+\finding{2}{\begin{itemize}[leftmargin=*]
+    \item \textbf{Finding 3.} 
+    \textit{Accentuating transfer of spatial structure from target representation to diffusion features helps boost convergence speed with representation alignment (REPA).}
+\end{itemize}}

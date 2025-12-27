@@ -1,0 +1,26 @@
+\begin{table}[h]
+\centering
+% \scriptsize
+\footnotesize
+% \small
+\setlength{\tabcolsep}{1.8mm}{
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Method} & \textbf{\#Params} & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ \\
+\midrule
+PixelFlow~\citep{pixelflow} & 459M & 24.67 & 54.33 & 9.71 & - & 0.58 \\
+PixDDT~\citep{ddt} & 434M & 36.24 & 46.37 & 17.14 & - & 0.63 \\
+PixNerd~\citep{pixnerd} & 458M & 43.01 & 37.49 & 10.65 & - & 0.62 \\
+DeCo w/o $\mathcal{L}_\text{FreqFM}$ & 426M & 46.44 & 34.12 & 10.41 & - & 0.64 \\
+DeCo + REPA ~\citep{deco} & 426M & 48.35 & 31.35 & 9.34 & - & 0.65 \\
+\midrule
+JiT~\citep{jit} & 459M & 29.37 & 49.06 & 11.21 & 0.40 & 0.62 \\
+\rowcolor{red!10}\textbf{JiT+iREPA (Ours)} & 459M & \textbf{50.72} & \textbf{29.19} & 9.42 & \textbf{0.51} & \textbf{0.65} \\
+\bottomrule
+\end{tabular}
+}
+\vskip -0.1in
+\caption{\textbf{Generation performance of pixel-space diffusion models.} Despite its simplicity, when combined with JiT \citep{jit} iREPA outperforms recently proposed state-of-art pixel-space diffusion methods e.g., DeCo \citep{deco}. All results are reported with 200K training iterations with a batch size of 256 and evaluated using 50-step Euler sampling without classifier-free guidance. Results for DeCo are obtained directly from \citep{deco}.}
+\label{tab:jit_deco_comparison}
+\vskip -0.1in
+\end{table}

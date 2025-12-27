@@ -1,0 +1,217 @@
+
+\documentclass{article} % For LaTeX2e
+% \usepackage{iclr2026_conference,times}
+\usepackage{preprint,times}
+
+% Optional math commands from https://github.com/goodfeli/dlbook_notation.
+\input{math_commands.tex}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{booktabs}
+
+\usepackage{listings}
+\usepackage{lineno}
+\usepackage{subcaption}
+
+% It is strongly recommended to use hyperref, especially for the review version.
+% hyperref with option pagebackref eases the reviewers' job.
+% Please disable hyperref *only* if you encounter grave issues, 
+% e.g. with the file validation for the camera-ready version.
+%
+% If you comment hyperref and then uncomment it, you should delete *.aux before re-running LaTeX.
+% (Or just hit 'q' on the first LaTeX run, let it finish, and you should be clear).
+\definecolor{scholarblue}{rgb}{0.21,0.49,0.74}
+% \usepackage[pagebackref,breaklinks,colorlinks,allcolors=iccvblue]{hyperref}
+\definecolor{darkblue}{rgb}{0, 0, 0.5}
+% \usepackage{hyperref}
+% \hypersetup{colorlinks=true, citecolor=darkblue, linkcolor=darkblue, urlcolor=darkblue}
+% \usepackage[pagebackref,breaklinks,colorlinks,urlcolor=scholarblue, citecolor=scholarblue]{hyperref}
+\definecolor{alphaColor}{HTML}{FF9100} % Orange
+\definecolor{betaColor}{HTML}{00D5FF} %  Teal
+\definecolor{gammaColor}{HTML}{F0539B} % Pink 
+
+\definecolor{cornellred}{rgb}{0.7, 0.11, 0.11}
+\definecolor{cadmiumgreen}{rgb}{0.0, 0.42, 0.24}
+\definecolor{aliceblue}{rgb}{0.91, 0.94, 0.97}
+\definecolor{darkblue}{rgb}{0.83, 0.89, 0.97}
+\definecolor{Red7}{rgb}{0.941, 0.243, 0.243}
+\definecolor{Green7}{RGB}{55, 178, 77}
+\definecolor{Blue9}{rgb}{0.098,0.3,0.9}
+
+\usepackage{hyperref}
+\hypersetup{
+  pagebackref = true,
+  breaklinks = true,
+  linkcolor = cornellred,
+  citecolor  = scholarblue,
+  colorlinks = true,
+  urlcolor = Blue9
+}
+% \usepackage[pagebackref,breaklinks,colorlinks, citecolor=scholarblue]{hyperref}
+
+% Import additional packages in the preamble file, before hyperref
+\input{sec/preamble}
+\input{sec/macros}
+\usepackage{lipsum}
+\newcommand{\blue}[1]{\textcolor{blue}{#1}}
+
+
+\iclrfinalcopy
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{What matters for Representation Alignment: Global Information or Spatial Structure?}
+% \title{Representation matters for Generation\\
+% But What matters more:\\
+% Global Information or Spatial Structure?}
+% \title{What matters for Representation for Generation: Global Information or Spatial Structure?}
+% \title{Representation for Generation:\\ What Matters More - Global Information or Spatial Structure?}
+% \title{What matters in Representation for Generation: Global Information or Spatial Structure?}
+%%%%%%%%% AUTHORS - PLEASE UPDATE
+% Define colors for institutions
+
+
+% Custom commands for superscripts
+% \newcommand{\instalpha}{{\color{alphaColor}{\alpha}}}
+% \newcommand{\instbeta}{{\color{betaColor}{\beta}}}
+% \newcommand{\instgamma}{{\color{gammaColor}{\gamma}}}
+\newcommand{\instgamma}{{\color{gammaColor}{\chi}}}
+
+\newcommand{\instalpha}{{\color{alphaColor}{1}}}
+\newcommand{\instbeta}{{\color{betaColor}{2}}}
+
+% % Custom commands for superscripts
+% \newcommand{\instalpha}{{\color{alphaColor}{1}}}
+% \newcommand{\instbeta}{{\color{betaColor}{2}}}
+% % \newcommand{\instgamma}{{\color{gammaColor}{\gamma}}}
+% \newcommand{\instgamma}{{\color{gammaColor}{3}}}
+
+
+% % Custom commands for superscripts (all black)
+% \newcommand{\instalpha}{{1}}
+% \newcommand{\instbeta}{{2}}
+% \newcommand{\instgamma}{{3}}
+% \icmlsetsymbol{leading_authors}{$*$}
+% Define a command to set a symbol for ICCV papers.
+\newcommand{\colmsetsymbol}[2]{\newcommand{#1}{#2}}
+
+% Define symbols for project leads and equal advisors.
+\colmsetsymbol{\projectleads}{$^\star$}
+\colmsetsymbol{\equaladvising}{$^\dagger$}
+% \colmsetsymbol{\adobe}{$^\instalpha$}
+% \colmsetsymbol{\nyu}{$^\instgamma$}
+% \colmsetsymbol{\anu}{$^\instbeta$}
+
+\colmsetsymbol{\adobe}{$^1$}
+\colmsetsymbol{\anu}{$^2$}
+\colmsetsymbol{\nyu}{$^3$}
+
+
+\author{Jaskirat Singh{\adobe\anu} \quad
+  Xingjian Leng{\anu} \quad
+  Zongze Wu{\adobe} 
+  \\
+  \textbf{Liang Zheng}{\anu} \quad
+  \textbf{Richard Zhang}{\adobe} \quad
+  \textbf{Eli Shechtman}{\adobe} \quad
+  \textbf{Saining Xie}{\nyu}
+  % \vspace{6pt} \\
+  \\
+  {\adobe}Adobe Research \quad
+  {\anu}ANU \quad
+  {\nyu}New York University
+  % $^{\instalpha}$Adobe Research \quad
+  % $^{\instbeta}$ANU \quad
+  % $^{\instgamma}$New York University
+}
+
+
+
+\newcommand{\fix}{\marginpar{FIX}}
+\newcommand{\new}{\marginpar{NEW}}
+
+\begin{document}
+
+\maketitle
+
+\begingroup
+\makeatletter
+\renewcommand{\thefootnote}{}%
+\renewcommand\@makefntext[1]{\noindent #1}%
+\footnotetext{%
+  $^\star$Done during internship at Adobe Research
+  \hfill
+  \textbf{Project:} \scriptsize{\url{https://end2end-diffusion.github.io/irepa}}
+}%
+% \addtocounter{footnote}{-1}% keep numbering unchanged
+\makeatother
+\endgroup
+
+% % footnote
+% \begingroup
+% \renewcommand{\thefootnote}{}
+% \footnotetext{%
+%   % \projectleads\ Project Leads. 
+%   %\equaladvising\ Equal Advising.
+%   $^\star$Done during internship at Adobe Research
+%   \hfill
+%   % \noindent
+%   \textbf{Project Page:} \scriptsize{\url{https://end2end-diffusion.github.io/irepa}}
+% }
+% \endgroup
+
+%%%%%%%%% MAIN PAPER
+\input{sec/0_abstract}
+
+\input{sec/1_intro}
+
+\input{sec/2_spatial_dominates}
+
+\input{sec/3_ssm}
+
+\input{sec/4_spatial_reg}
+
+\input{sec/5_related}
+
+\input{sec/6_conclusion}
+
+{
+    % \newpage
+    \section*{Acknowledgement}
+    We thank You Jiacheng (@YouJiacheng), Shuming Hu (@ShumingHu), @gallabytes
+    whose comments on X motivated the exploration in this direction  \citep{youjiacheng2024x,youjiacheng2024x2,shuminghu2024x}. The authors were glad to find out their original predictions were wrong, which opened the door to new insights. 
+    
+    We also thank Zhengyang Geng for providing the meanflow with REPA implementation and for useful discussion on hyperparameter configuration. We also thank Boyang Zheng, Fred Lu, Nanye (Willis) Ma and Sihyun Yu for insightful discussions and guidance on RAE experiments.
+}
+
+{
+    \newpage
+    \section*{Reproducibility Statement}
+    We provide all implementation details and hyperparameters in 
+    % Sec.~\ref{subsec:setup-experiments} and 
+    Appendix~\ref{sec:implementation_details}. We also open-source our code, model checkpoints and analysis results.
+}
+
+{   
+    % \newpage
+    % \small
+    \bibliography{main}
+    \bibliographystyle{iclr2026_conference}
+
+}
+
+% WARNING: do not forget to delete the supplementary pages from your submission 
+% \input{sec/X_supp}
+
+
+
+\appendix
+\newpage
+
+\input{sec/appendix}
+
+% \input{appendix/dataset.tex}
+% \input{appendix/training.tex}
+% \input{appendix/inference.tex}
+% \input{appendix/examples.tex}
+
+\end{document}

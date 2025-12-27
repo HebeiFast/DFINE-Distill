@@ -1,0 +1,676 @@
+\appendix
+
+
+
+\clearpage
+\section{Detailed Correlation Analysis}
+\label{sec:appendix}
+
+\begin{figure*}[h]
+\begin{center}
+\centering
+     \begin{subfigure}[b]{0.45\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/sit-xl-2_lp_vs_fid_100K_appendix.png}
+         \caption{Linear Probing vs FID (SiT-XL-2)}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.45\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/sit-b-2_lp_vs_fid_100K_appendix.png}
+         \caption{Linear Probing vs FID (SiT-B-2)}
+     \end{subfigure}
+     
+     \vskip 0.2in
+     
+     \begin{subfigure}[b]{0.45\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/sit-xl-2_lds_vs_fid_100K_appendix.png}
+         \caption{Spatial Structure vs FID (SiT-XL-2)}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.45\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/sit-b-2_lds_vs_fid_100K_appendix.png}
+         \caption{Spatial Structure vs FID (SiT-B-2)}
+     \end{subfigure}
+\caption{\textbf{Detailed correlation analysis with encoder labels.}
+Top row shows linear probing accuracy vs FID correlation for SiT-XL-2 and SiT-B-2 models.
+Bottom row shows spatial structure (LDS) vs FID correlation.
+Each point is labeled with its corresponding encoder number (see legend).
+The spatial structure metric demonstrates significantly stronger correlation with generation quality across both model scales.
+}
+\label{fig:ssm_appendix}
+\end{center}
+\end{figure*}
+
+
+\clearpage
+% \section{Spatial Structure Metrics}
+% \label{sec:ssm_metrics}
+
+% \input{figures/fig_ssm_explanation}
+
+\section{Spatial self-similarity metrics}
+\label{sec:ssm_metrics}
+
+\input{figures/fig_ssm_explanation}
+
+\paragraph{Setup.}
+Given an image $\mathcal{I}$ and vision encoder $\mathcal{E}$, we extract patch tokens $\mathcal{X}=\mathcal{E}(\mathcal{I})\in\mathbb{R}^{T\times D}$ with $T=H\times W$ and indices $t\in[T]$ placed on an $H\times W$ lattice. Let $d:[T]\times[T]\to\mathbb{N}$ be the Manhattan distance, and let the (cosine) self-similarity kernel be
+\[
+K_{\mathcal{X}}(t,t')=\frac{\langle \mathbf{x}_t,\mathbf{x}_{t'}\rangle}{\|\mathbf{x}_t\|_2\,\|\mathbf{x}_{t'}\|_2}\in[-1,1],
+\]
+a standard local self-similarity measure \citep{selfsimilarity2007eli}.
+
+\begin{itemize}[leftmargin=*,itemsep=0mm,topsep=-0.5mm]
+\item \emph{Patch token representation:} $\mathcal{X}=\mathcal{E}(\mathcal{I})\in\mathbb{R}^{T\times D}$ where $T=H\times W$ is the spatial grid of patches (patch index set $[T]$). Also let $d:[T]\times[T]\to\mathbb{N}$ be Manhattan distance on the $H\times W$ grid.
+\item \emph{Self-similarity kernel:} $K:[T]\times[T]\to\mathbb{R}$ measuring self-similarity \citep{selfsimilarity2007eli} between patch tokens. We use the cosine kernel $K_{\mathcal{X}}(t,t')=\langle \mathbf{x}_t,\mathbf{x}_{t'}\rangle/(\|\mathbf{x}_t\|_2\|\mathbf{x}_{t'}\|_2)$.
+\item \emph{Spatial self-similarity metric:} a functional $m:\mathcal{K}\times\mathcal{D}\to\mathbb{R}$ measures how self-similarity $K$ between patch tokens varies with lattice distance $d$. Intuitively, larger values indicate stronger spatial organization (near patches more similar to each other than far away patches).
+\end{itemize}
+
+We next discuss several straightforward metrics for measuring the spatial self-similarity structure of the target representations.
+
+\textbf{Local vs. Distant Similarity (LDS).} We first consider a simple correlogram contrast (local vs.\ distant) metric \citep{huang1997correlogram}:
+\[
+\mathrm{LDS}(\mathcal{X})=\mathbb{E}\!\left[K_{\mathcal{X}}(t,t')\,\middle|\,d(t,t') < r_{\mathrm{near}}\right]\;-\;\mathbb{E}\!\left[K_{\mathcal{X}}(t,t')\,\middle|\,d(t,t')\ge r_{\mathrm{far}}\right].
+\]
+where $r_{\mathrm{near}}$ and $r_{\mathrm{far}}$ are the hyperparameters. By default we use $r_{\mathrm{near}} = r_{\mathrm{far}} = H/2$. We found correlation to be robust to their exact choices.  Intuitively, larger values indicate that \emph{on average}, patches that are closer to each other are more similar than patches that are further away.
+
+
+\textbf{Correlation Decay Slope (CDS).} Given the patch tokens $\mathcal{X}=\mathcal{E}(\mathcal{I})\in\mathbb{R}^{T\times D}$, we compute the spatial correlogram $g_{\mathcal{X}}(\delta) = \mathbb{E}[K_{\mathcal{X}}(t,t') | d(t,t')=\delta]$ for distances $\delta \in \{1,\dots,\Delta\}$. We then fit a least-squares line $\widehat{g}_{\mathcal{X}}(\delta) \approx \alpha + \beta\delta$ and define:
+\[
+\mathrm{CDS}(\mathcal{X}) = -\hat{\beta}
+\]
+where $\hat{\beta}$ is the fitted slope. Larger CDS values indicate faster similarity decay with distance, suggesting stronger spatial organization.
+
+
+\textbf{Semantic-Region Self-Similarity (SRSS).} For each image, we first sample a binary mask $\mathbf{M} \in \mathbb{R}^{H \times W}$ containing a random object using SAM2 \citep{ravi2024sam2} and downsampled to $H \times W$. We then select three types of points: anchor, positive, and negative. The anchor and positive points are sampled from within the mask (should have similar semantics), while the negative point is sampled from outside the mask (less related to anchor). Conceptually, if the encoder feature representation preserves the spatial structure, the anchor and positive points should have higher cosine similarity, while the anchor and negative points should have lower cosine similarity. Thus, we define the Spatial Structure Metric (SSM) as:
+$$\text{SSM}(\mathbf{P}) = \mathbb{E}_{\text{anchor} \in \mathbf{M}} \left[ \cos(\mathbf{p}_{\text{anchor}}, \mathbf{p}_{\text{pos}}) - \cos(\mathbf{p}_{\text{anchor}}, \mathbf{p}_{\text{neg}}) \right]$$
+where positive points are within Manhattan distance $d \leq r_{near}$ from the anchor within the mask, and negative points are at distance $d \geq r_{far}$ outside the mask.
+
+
+\textbf{RMS Spatial Contrast (RMSC).} Finally, we consider a simple contrast metric to capture the spatial contrast between patch token representations. Given normalized features $\hat{\mathbf{x}}_t = \mathbf{x}_t / \|\mathbf{x}_t\|_2$ for each patch $t$, we compute:
+\[
+\mathrm{RMSC}(\mathcal{X}) = \sqrt{\frac{1}{T}\sum_{t=1}^{T}\|\hat{\mathbf{x}}_t - \bar{\mathbf{x}}\|_2^2}
+\]
+where $\bar{\mathbf{x}} = \frac{1}{T}\sum_{t=1}^{T}\hat{\mathbf{x}}_t$ is the mean of normalized features across all spatial locations. Higher RMSC values indicate greater spatial diversity in the feature representations, suggesting preserved spatial structure, whereas lower values indicate more uniform feature distributions indicating a loss of spatial structure (typically happens global information dimnishes spatial structure \citep{simeoni2025dinov3}).
+
+
+
+
+
+
+
+% By default, we use a simple correlogram contrast (local vs.\ distant) metric \citep{huang1997correlogram}:
+% \[
+% \mathrm{LDS}(\mathcal{X})=\mathbb{E}\!\left[K_{\mathcal{X}}(t,t')\,\middle|\,d(t,t') < r_{\mathrm{near}}\right]\;-\;\mathbb{E}\!\left[K_{\mathcal{X}}(t,t')\,\middle|\,d(t,t')\ge r_{\mathrm{far}}\right].
+% \]
+% % where LDS stands for `local vs distant similarity'.
+
+
+
+
+% \paragraph{Setup.}
+% Given an image $\mathcal{I}$ and vision encoder $\mathcal{E}$, we extract patch tokens $\mathcal{X}=\mathcal{E}(\mathcal{I})\in\mathbb{R}^{T\times D}$ with $T=H\times W$ and indices $t\in[T]$ placed on an $H\times W$ lattice. Let $d:[T]\times[T]\to\mathbb{N}$ be the Manhattan distance, and let the (cosine) self-similarity kernel be
+% \[
+% K_{\mathcal{X}}(t,t')=\frac{\langle \mathbf{x}_t,\mathbf{x}_{t'}\rangle}{\|\mathbf{x}_t\|_2\,\|\mathbf{x}_{t'}\|_2}\in[-1,1],
+% \]
+% a standard local self-similarity measure \citep{selfsimilarity2007eli}.
+
+% \paragraph{Spatial correlogram and estimators.}
+% The spatial correlogram \citep{huang1997correlogram} is
+% \[
+% g_{\mathcal{X}}(\delta)\;=\;\mathbb{E}\!\left[\,K_{\mathcal{X}}(t,t')\;\middle|\; d(t,t')=\delta\right],\qquad \delta\in\mathbb{N}.
+% \]
+% For implementation, let $\mathcal{P}_\delta=\{(t,t'):\,t\neq t',\,d(t,t')=\delta\}$. The unbiased empirical estimator is
+% \[
+% \widehat{g}_{\mathcal{X}}(\delta)=\frac{1}{|\mathcal{P}_\delta|}\sum_{(t,t')\in\mathcal{P}_\delta}K_{\mathcal{X}}(t,t')\!,
+% \]
+% with optional binning of distances (e.g., averages over $\delta\in\{\delta_a,\dots,\delta_b\}$). Batch-level estimates average $\widehat{g}_{\mathcal{X}}$ across images.
+
+% \subsection{Metrics}
+% All metrics below are functionals of $K_{\mathcal{X}}$ and $d$, summarized through $g_{\mathcal{X}}$. Higher values indicate stronger spatial organization unless noted.
+
+% \paragraph{(1) Local vs.\ Distant Similarity (LDS).}
+% Given radii $1\le r_{\text{near}}<r_{\text{far}}$, define near/far averages
+% \[
+% \bar g_{\text{near}}=\frac{1}{r_{\text{near}}}\sum_{\delta=1}^{r_{\text{near}}}\widehat{g}_{\mathcal{X}}(\delta),
+% \qquad
+% \bar g_{\text{far}}=\frac{1}{|\mathcal{D}_{\text{far}}|}\sum_{\delta\in\mathcal{D}_{\text{far}}}\widehat{g}_{\mathcal{X}}(\delta),
+% \quad
+% \mathcal{D}_{\text{far}}=\{\delta:\delta\ge r_{\text{far}}\}.
+% \]
+% The correlogram-contrast score is
+% \[
+% \mathrm{LDS}(\mathcal{X})=\bar g_{\text{near}}-\bar g_{\text{far}}.
+% \]
+
+% \paragraph{(2) Correlation Decay Slope (CDS).}
+% Fit a least-squares line $\widehat{g}_{\mathcal{X}}(\delta)\approx \alpha+\beta\,\delta$ over $\delta\in\{1,\dots,\Delta\}$ (or binned centers). Report a nonnegative decay score
+% \[
+% \mathrm{CDS}(\mathcal{X})=-\,\hat\beta,
+% \]
+% so larger values mean faster similarity decay with distance. (Robust/weighted variants yield indistinguishable trends in practice; see code.)
+
+% \paragraph{(3) Semantic-region Contrast (SS).}
+% Given token labels $S(t)\in\{1,\dots,C\}$ (e.g., object/background), define
+% \[
+% \mathrm{SS}(\mathcal{X})=
+% \mathbb{E}\!\left[K_{\mathcal{X}}(t,t')\,\middle|\,S(t)=S(t'),\,t\neq t'\right]\;-\;
+% \mathbb{E}\!\left[K_{\mathcal{X}}(t,t')\,\middle|\,S(t)\neq S(t')\right],
+% \]
+% estimated by sample means over the corresponding index pairs (optionally restricting to $d(t,t')\le r_{\text{same}}$ / $\ge r_{\text{diff}}$ to suppress trivial long-range effects).
+
+% \paragraph{(4) Normalized Total-Variation (TVN).}
+% Let features be $\ell_2$-normalized so $\|\mathbf{x}_t\|_2=1$ (or use $K$ directly). Define local variation via 4-neighborhood edges $\mathcal{E}_1=\{(t,u):d(t,u)=1\}$ and far-field dispersion via $\mathcal{E}_{\text{far}}=\{(t,u):d(t,u)\ge r_{\text{far}}\}$:
+% \[
+% \mathrm{TV}_{\text{local}}=\frac{1}{|\mathcal{E}_1|}\sum_{(t,u)\in\mathcal{E}_1}\bigl(1-K_{\mathcal{X}}(t,u)\bigr),
+% \qquad
+% \mathrm{DISP}_{\text{far}}=\frac{1}{|\mathcal{E}_{\text{far}}|}\sum_{(t,u)\in\mathcal{E}_{\text{far}}}\bigl(1-K_{\mathcal{X}}(t,u)\bigr).
+% \]
+% The normalized piecewise-smoothness score is
+% \[
+% \mathrm{TVN}(\mathcal{X})=1-\frac{\mathrm{TV}_{\text{local}}}{\mathrm{DISP}_{\text{far}}+\varepsilon},
+% \]
+% so higher is better when local variation is small relative to far-field dissimilarity (using $\varepsilon>0$ for numerical stability). Using $K$ avoids explicit norms via $\|\mathbf{x}_t-\mathbf{x}_u\|_2^2=2(1-K_{\mathcal{X}}(t,u))$ for unit-normalized features.
+
+% \paragraph{Notes.}
+% (i) We exclude self-pairs $(t=t')$ everywhere.
+% (ii) All expectations are computed per-image and then averaged over the dataset unless stated.
+% (iii) Hyperparameters $(r_{\text{near}},r_{\text{far}},\Delta,\varepsilon)$ and any binning scheme are fixed across models and reported with code.
+
+% % \clearpage
+% \section{Controlled Experiments Details}
+% \label{sec:controlled_experiments_appendix}
+
+% \begin{figure}[ht!]
+%     \begin{center}
+%     \centerline{\includegraphics[width=1.\linewidth]{assets/controlled_experiments.png}}
+%     \caption{\textbf{Detailed controlled experiments: Using CLS token to add or remove global information from patch tokens.}
+%     \textit{Left}: Adding global information via CLS token mixing ($\mathbf{p}_i^{\text{new}} = \mathbf{p}_i + \alpha \cdot \mathbf{c}$). As CLS weight $\alpha$ increases, linear probing accuracy improves (70.7\% $\rightarrow$ 78.5\%) but generation quality degrades (FID: 19.2 $\rightarrow$ 25.4) and spatial structure weakens (LDS: 0.415 $\rightarrow$ 0.235).
+%     \textit{Right}: Removing global information via rmCLS ($\mathbf{p}_i^{\text{clean}} = \mathbf{p}_i - \text{proj}_{\mathbf{c}}(\mathbf{p}_i)$). Despite reduced linear probing accuracy (71.7\% $\rightarrow$ 67.5\%), generation improves (FID: 19.3 $\rightarrow$ 18.2) and spatial structure strengthens (LDS: 0.415 $\rightarrow$ 0.567).}
+%     \label{fig:controlled_experiments_appendix}
+%     \end{center}
+% \end{figure}
+
+\clearpage
+\section{Vision Encoder Variation}
+\label{sec:encoder_variation_appendix}
+
+\input{figures/fig_encoder_ablation}
+
+\clearpage
+\section{Encoder Depth Variation}
+\label{sec:encoder_depth_variation}
+
+\begin{figure*}[h]
+\begin{center}
+\centering
+    \begin{subfigure}[b]{1.0\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/var-encoders-gfid-sit-b-2-enc6.png}
+        \caption{SiT-B-2 with 6 encoder layers}
+        \label{fig:encoder_depth_enc6}
+    \end{subfigure}
+    
+    \vskip 0.2in
+    
+    \begin{subfigure}[b]{1.0\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/var-encoders-gfid-sit-b-2-enc8.png}
+        \caption{SiT-B-2 with 8 encoder layers}
+        \label{fig:encoder_depth_enc8}
+    \end{subfigure}
+\caption{\textbf{Effect of encoder depth on iREPA performance.}
+Comparison of SiT-B-2 performance with different encoder depths (6 vs 8 layers) across various vision encoders.
+The results show consistent improvements with iREPA regardless of encoder depth, with slightly better performance observed with 8 encoder layers.
+Both configurations demonstrate significant FID improvements when spatial regularization is applied.
+}
+\label{fig:encoder_depth_variation}
+\end{center}
+\end{figure*}
+
+
+\clearpage
+\section{Comprehensive Results Across Vision Encoders}
+\label{sec:comprehensive_encoders}
+
+\subsection{SiT-B/2 Results}
+\label{sec:sit_b2_comprehensive}
+
+\begin{table}[ht!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.5mm}{
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Vision Encoder} & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ \\
+\midrule
+CLIP-ViT-L & 59.44 & 24.84 & 6.46 & 0.584 & 0.645 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{69.70} & \textbf{21.26} & 6.64 & \textbf{0.601} & \textbf{0.644} \\
+\midrule
+DINOv2-B & 64.92 & 22.75 & 6.54 & 0.593 & 0.653 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{70.88} & \textbf{21.40} & 6.77 & \textbf{0.597} & \textbf{0.653} \\
+\midrule
+DINOv2-L & 66.65 & 22.46 & 6.53 & 0.594 & 0.650 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{72.41} & \textbf{20.99} & 6.84 & \textbf{0.600} & \textbf{0.650} \\
+\midrule
+DINOv3-B16 & 62.57 & 23.91 & 6.77 & 0.584 & 0.647 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{75.48} & \textbf{19.65} & \textbf{6.68} & \textbf{0.606} & \textbf{0.649} \\
+\midrule
+DINOv3-H16+ & 61.91 & 24.82 & 6.57 & 0.579 & 0.645 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{71.76} & \textbf{21.80} & 6.84 & \textbf{0.592} & \textbf{0.655} \\
+\midrule
+DINO-B & 58.37 & 24.71 & 6.32 & 0.586 & 0.635 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{57.55} & \textbf{24.41} & 6.43 & \textbf{0.587} & \textbf{0.638} \\
+\midrule
+LangPE-G & 58.42 & 25.37 & 6.32 & 0.583 & 0.641 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{66.88} & \textbf{21.62} & 6.65 & \textbf{0.604} & \textbf{0.649} \\
+\midrule
+MoCov3-B & 57.61 & 25.60 & 6.25 & 0.579 & 0.640 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{61.41} & \textbf{22.80} & 6.46 & \textbf{0.596} & \textbf{0.639} \\
+\midrule
+PE-B & 58.86 & 25.78 & 6.44 & 0.58 & 0.64 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{69.50} & \textbf{21.15} & 6.66 & \textbf{0.601} & \textbf{0.659} \\
+\midrule
+PE-G & 56.09 & 26.84 & 6.45 & 0.568 & 0.641 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{70.43} & \textbf{21.52} & 6.58 & \textbf{0.598} & \textbf{0.651} \\
+\midrule
+SpatialPE-B & 59.19 & 24.28 & 6.37 & 0.586 & 0.646 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{61.50} & \textbf{22.71} & 6.41 & \textbf{0.604} & \textbf{0.644} \\
+\midrule
+SpatialPE-L & 62.13 & 23.87 & 6.51 & 0.59 & 0.65 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{68.83} & \textbf{21.07} & 6.59 & \textbf{0.607} & \textbf{0.651} \\
+\midrule
+WebSSL-1B & 63.20 & 23.48 & 6.33 & 0.593 & 0.646 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{73.54} & \textbf{19.74} & 6.63 & \textbf{0.612} & \textbf{0.646} \\
+\midrule
+WebSSL-2B & 66.56 & 22.27 & 6.69 & 0.596 & 0.654 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{72.13} & \textbf{20.47} & 6.89 & \textbf{0.609} & \textbf{0.648} \\
+\midrule
+WebSSL-300M & 62.06 & 23.64 & 6.48 & 0.590 & 0.646 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{66.83} & \textbf{21.46} & 6.71 & \textbf{0.606} & \textbf{0.653} \\
+\midrule
+WebSSL-3B & 65.91 & 22.55 & 6.53 & 0.598 & 0.654 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{71.98} & \textbf{20.64} & 6.71 & \textbf{0.607} & \textbf{0.650} \\
+\bottomrule
+\end{tabular}
+}
+\vskip -0.1in
+\caption{\textbf{SiT-B/2 performance across vision encoders at 400K iterations.} iREPA consistently improves generation quality. All baselines are
+reported using vanilla-REPA~\citep{repa} for training.
+% Missing entries indicate experiments not available in the provided data.
+% \todo{webssl-3b-ours running; pe-b, spatialpe-l baseline results added from xj}
+}
+\label{tab:sit_b2_encoders}
+\end{table}
+
+\clearpage
+\subsection{SiT-L/2 Results}
+\label{sec:sit_l2_comprehensive}
+
+\begin{table}[ht!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.5mm}{
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Vision Encoder} & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ \\
+\midrule
+CLIP-ViT-L & 107.7 & 10.6 & 5.20 & 0.682 & 0.643 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{115.8} & \textbf{9.41} & \textbf{5.15} & \textbf{0.689} & \textbf{0.653} \\
+\midrule
+DINOv2-B & 113.3 & 9.61 & 5.11 & 0.684 & 0.653 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{113.9} & \textbf{9.36} & \textbf{5.11} & \textbf{0.690} & \textbf{0.655} \\
+\midrule
+DINOv3-B16 & 115.3 & 9.41 & 5.24 & 0.687 & 0.651 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{118.1} & \textbf{9.06} & \textbf{5.25} & \textbf{0.685} & \textbf{0.650} \\
+\midrule
+DINOv3-H16+ & 110.7 & 10.6 & 5.32 & 0.677 & 0.652 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{120.5} & \textbf{9.64} & \textbf{5.29} & \textbf{0.681} & \textbf{0.663} \\
+\midrule
+LangPE-G & 102.8 & 11.2 & 5.13 & 0.684 & 0.637 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{112.7} & \textbf{9.37} & \textbf{5.02} & \textbf{0.690} & \textbf{0.653} \\
+\midrule
+MoCov3-B & 102.1 & 11.0 & 5.14 & 0.685 & 0.635 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{104.7} & \textbf{10.1} & \textbf{5.00} & \textbf{0.690} & \textbf{0.641} \\
+\midrule
+PE-G & 98.38 & 12.6 & 5.31 & 0.670 & 0.646 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{117.1} & \textbf{9.65} & \textbf{5.33} & \textbf{0.683} & \textbf{0.651} \\
+\midrule
+WebSSL-1B & 107.9 & 10.5 & 5.13 & 0.686 & 0.644 \\
+\rowcolor{red!10} \textbf{+iREPA} & \textbf{121.5} & \textbf{8.62} & \textbf{5.01} & \textbf{0.696} & \textbf{0.653} \\
+\bottomrule
+\end{tabular}
+}
+\vskip -0.1in
+\caption{\textbf{SiT-L/2 performance across vision encoders at 400K iterations.} iREPA consistently improves generation quality across all encoders, with particularly strong gains in FID and IS metrics. All baselines are
+reported using vanilla-REPA~\citep{repa} for training.}
+\label{tab:sit_l2_encoders}
+\end{table}
+
+
+\clearpage
+\section{Additional Experimental Results}
+\label{sec:detailed_results}
+
+% \subsection{Full Vision Encoder Results}
+% \input{tables/tab_vision_encoders}
+
+
+% \subsection{Full Model Size Results}
+% \input{tables/tab_model_size}
+\input{figures/fig_global_information}
+
+% \subsection{Classifier-free Guidance Results}
+\input{tables/tab_cfg_results}
+
+\begin{figure*}[ht!]
+    \begin{center}
+    \centering
+    \includegraphics[width=0.9\textwidth]{assets/convergence_fid.png}
+    \vskip -0.1in
+    \caption{\textbf{Accentuating spatial features helps consistently improve convergence speed.} Results for SiT-XL/2 with REPA and iREPA.
+    % \todo{add more encoders subclasses like cradio, clip, moco mae etc.}
+    }
+    \label{fig:convergence_analysis_appendix}
+    \end{center}
+    % \vskip -0.2in
+\end{figure*}
+
+\input{figures/fig_projection_comparison}
+
+\clearpage
+% \subsection{Full REPA-E Results}
+% \input{tables/tab_repa_e}
+
+% \subsection{Full MeanFlow Results}
+% \input{tables/tab_meanflow}
+
+% \subsection{Full Role of Components Results}
+% \input{tables/tab_components_full}
+
+\clearpage
+\section{Implementation Details}
+\label{sec:implementation_details}
+
+\textbf{Training setup.}
+We follow the same setup as in REPA~\citep{repa} unless otherwise specified. All training is conducted on the ImageNet~\citep{imgnet} training split. For preprocessing, we adopt the protocol from ADM~\citep{adm}, where each image is center-cropped and resized to $256 \times 256$ resolution. We use \texttt{stabilityai/sd-vae-ft-mse} VAE~\citep{stabilityai2025sdvae} throughout our diffusion training and inference. For spatial normalization layer we use $\gamma \in [0.6,0.8]$ and for projection layer we use a convolutional layer with kernel size 3 and padding 1. For optimization, we use AdamW~\citep{adam,adamw} with a constant learning rate of $1\times 10^{-4}$, and a global batch size of 256. During training, we use \texttt{bfloat16} mixed precision and \texttt{torch.compile} to accelerate training, and gradient clipping and exponential moving average (EMA) to the generative model for stable optimization. 
+
+For REPA-E~\citep{repae} and JiT \citep{jit} experiments, we use the official open-source implementation. For MeanFlow~\citep{meanflow} experiments, we received the implementation (including REPA) from original authors and adapt it to introduce the two straightforward changes for iREPA (\sref{sec:experiments}).
+
+\textbf{Evaluation.}
+For image generation evaluation, we strictly follow the ADM setup~\citep{adm}.
+We report generation quality using Fréchet inception distance (gFID)~\citep{fid}, structural FID (sFID)~\citep{sfid}, inception score (IS)~\citep{is}, precision (Prec.) and recall (Rec.)~\citep{precrecall}, measured on 50K generated images. For sampling, we follow the approach in REPA~\citep{repa}, using the SDE Euler-Maruyama sampler with 250 steps. For JiT \citep{jit}, we use 50 inference steps following official implementation.
+
+\section{More Discussion on Related Work}
+\label{sec:related_continued}
+
+% \textbf{Spatial-rich features.} Classical feature descriptors were explicitly designed to encode local spatial structures in images. Early methods such as the Canny edge detector~\citep{Canny1986}, Harris corners~\citep{Harris1988}, Gabor filters~\citep{Jain1991}, and GIST~\citep{Oliva2001} capture edges, corners, textures, and coarse scene layouts in a spatially grounded way. Later descriptors such as SIFT~\citep{sift}, SURF~\citep{Bay2006}, and HOG~\citep{hog} advanced this direction by providing robust gradient- and orientation-based representations for recognition and detection tasks With the rise of deep learning, models like VGG~\citep{vgg} extended this idea by learning convolutional kernels that hierarchically extract spatial patterns in an end-to-end fashion. More recently, foundation models such as SAM2~\citep{ravi2024sam2} are trained on large-scale segmentation data to predict dense masks, explicitly encoding fine-grained spatial structure. Additionally, PE-Spatial~\citep{bolya2025PerceptionEncoder} encourages spatial locality of features by aligning PE-Core with mask logit features from SAM2~\citep{ravi2024sam2}. In this paper, we show that spatial structure is particularly important for REPA~\citep{repa}, and therefore spatial-rich features can also serve as effective alignment targets.
+
+\textbf{Classical spatial features in computer vision.}
+Spatial feature extraction has long been fundamental to computer vision. Classical methods like SIFT~\citep{sift}, HOG~\citep{hog}, SURF~\citep{surf}, and ORB~\citep{orb} providing robust local descriptors for tasks ranging from object detection to image matching. While these handcrafted features excel at capturing local spatial patterns and geometric invariances, recent work in generative modeling has primarily focused on representations from modern self-supervised methods that demonstrate strong global classification performance, such as DINOv2~\citep{dinov2} and CLIP~\citep{clip}. Our findings suggest a different perspective: since spatial structure preservation is critical for generation quality, even classical spatial features could potentially improve diffusion training when properly aligned. This highlights the potential of leveraging the full spectrum of spatial feature extractors, from traditional handcrafted descriptors to modern learned representations, provided that they maintain strong spatial coherence.
+
+\textbf{Pretrained visual encoders for generative models.}
+Pretrained visual encoders have supported generative models in several capacities: as discriminators to accelerate GAN convergence~\citep{gan,projectedgan,styleganxl,stylegant,clip}, as teachers in adversarial distillation for diffusion models~\citep{sauer2024,kang2024distilling}, and more recently as alignment targets. In GANs~\citep{gan}, pretrained features have not only improved convergence speed but also enabled scaling to large datasets, as demonstrated by StyleGAN-XL~\citep{styleganxl} and StyleGAN-T~\citep{stylegant} with CLIP~\citep{clip} features. For diffusion models, adversarial distillation leverages pretrained encoders to guide student networks toward higher-fidelity samples, showing clear improvements in perceptual quality. In particular, REPA~\citep{repa} aligns diffusion features with external encoders, demonstrating that representation alignment can improve both generation convergence and quality. Building on this direction, we focus not only on alignment but specifically on spatial structure perseverance rather than their discriminative capabilities.
+
+\textbf{Denoising transformers.}
+Transformer architectures have become the dominant backbone for scalable generative modeling, with various formulations including diffusion transformers~\citep{dit} and flow matching variants~\citep{sit}. Recent architectures like GenTron~\citep{gentron} scale transformers to over 3B parameters for text-to-image synthesis. U-ViT~\citep{uvit} demonstrates that pure transformer backbones without U-Net inductive biases can achieve competitive performance. ARDiT~\citep{ardit} and DART~\citep{dart} explore autoregressive formulations that combine denoising with sequential generation, enabling flexible trade-offs between quality and speed. Despite these architectural advances, training these models from scratch remains computationally expensive, often requiring millions of iterations to achieve good generation quality. While representation alignment methods like REPA~\citep{repa} have shown that pretrained features can dramatically accelerate convergence, the mechanisms behind this improvement remained unclear. Our analysis reveals that the key benefit comes from preserving spatial structure rather than semantic alignment, explaining why certain encoders provide stronger acceleration than others and guiding the design of more effective alignment strategies. \revision{While \citep{wang2025repa} propose improvements to REPA training through early stopping, they hypothesize that ``REPA predominantly distills global semantic information while leaving structural information untapped.'' In contrast, our analysis reveals that spatial structure (not global semantic information) already plays a very significant role in the effectiveness of REPA (\sref{sec:analysis}, \sref{sec:method}). Thus, while we indeed find that spatial structure remains underexploited (\sref{sec:experiments}) in REPA, we surprisingly find that majority of improvements in REPA are already coming from introducing an inductive bias for spatial structure (not global information).}
+
+\textbf{Denoising as self-supervised learning task.}
+The connection between denoising and representation learning has been explored from multiple perspectives. Early work by~\citet{abstreiter2021} extended diffusion objectives for representation learning, demonstrating that denoising naturally learns meaningful features. SODA~\citep{soda} introduces a diffusion model with an information bottleneck to learn compact representations. \citet{chen2024deconstructing} deconstruct diffusion models and find that a simple denoising autoencoder suffices for strong self-supervised performance. \citet{dispersiveloss} introduce a dispersive loss to encourage internal representation diversity in diffusion models, improving generative performance without external encoders. Similarly, \citet{sra} propose Self-Representation Alignment (SRA) to align a diffusion transformer’s latent features across noise levels, providing self-guidance without an auxiliary model. These works establish denoising as a fundamental self-supervised task that naturally encourages learning of robust features. Our findings complement this view by showing that when diffusion models are aligned with strong spatial representations from self-supervised encoders, both the generative and discriminative capabilities improve, suggesting that spatial structure preservation is a key factor in this synergy.
+
+
+\textbf{Scaling self-supervised vision encoders.}
+Recent years have seen remarkable progress in scaling self-supervised vision models to unprecedented sizes and datasets. DINOv3~\citep{simeoni2025dinov3} trains a 7B parameter ViT on 1.7 billion images without labels by aligning representations from different augmentations. WebSSL~\citep{fan2025scaling} demonstrates that visual models trained on more than 2 billion images can match language-supervised models like CLIP~\citep{clip} on vision-language tasks without language supervision. C-RADIO~\citep{heinrich2025radiov25improvedbaselinesagglomerative} combines multiple teacher models through distillation to create versatile encoders that excel across diverse visual domains. I-JEPA~\citep{ijepa} explores predictive architectures that learn by predicting masked regions in representation space, instead of reconstructing pixels directly. SAM~\citep{ravi2024sam2} specializes in promptable segmentation through large-scale supervised training. The Perception Encoder family~\citep{bolya2025PerceptionEncoder,cho2025PerceptionLM} shows that intermediate features often outperform final representations for dense prediction tasks. While these models are typically evaluated on global tasks like image classification, our work reveals a crucial insight: strong performance on discriminative benchmarks does not necessarily translate to better generation quality. Instead, we find that encoders preserving spatial structure, regardless of their classification accuracy—provide the most benefit for diffusion training. This suggests that the evaluation metrics for self-supervised encoders should be reconsidered when targeting generative applications, with spatial coherence being as important as semantic understanding.
+
+\section{Note on LLM Usage}
+We use GPT-5 \citep{openai2025gpt5} for considering different variations of the spatial structure metrics discussed in the paper \sref{sec:method}. Furthermore, all figures in the paper are directly generated from our experiment logs and checkpoints using Claude-Code \citep{anthropic2025claudecode}. Additionally we use LLM help for searching and formulating relevant work in Appendix \ref{sec:related_continued}. We use cursor in some parts to help with paper writing.
+
+% \clearpage
+% \section{Additional Convergence Results}
+
+
+\clearpage
+\section{Additional Discussion on Spatial Structure Metrics}
+\label{sec:discussion_on_ssm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% behavior across model layers
+% similar to lp performance
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Spatial structure metrics can be used to measure the representation gap.}
+\cite{repa} use linear probing to measure the representation gap, using the increase in validation accuracy to explain the effectiveness of REPA. We find that spatial structure metrics (SSM) can also be used to measure the representaiton gap and explain the improvements across models. As shown in Figure~\ref{fig:bridging_gap}, we see that representation alignment helps close the gap between SSM performance of a pretrained encoder like DINOv2 and the diffusion features.
+
+
+% As shown in Figure~\ref{fig:bridging_gap}, representation alignment can also be seen as bridging the spatial feature gap between diffusion and vision encoder patch features. \todo{add more details}
+
+% \textbf{Representation alignment as bridging the spatial feature gap.}
+% As shown in Figure~\ref{fig:bridging_gap}, representation alignment can also be seen as bridging the spatial feature gap between diffusion and vision encoder patch features. \todo{add more details}
+
+\input{figures/fig_bridging_gap}
+
+\input{figures/fig_ssm_correlation}
+
+
+% todo: put them in proper sections, ensure updated results or remove
+
+% we already have the table below in `Full Vision Encoder Results` section
+% \input{tables/tab_vision_encoders}
+
+
+\clearpage
+\section{Additional Anecdotal Comparisons}
+\input{figures/fig_anecdotal_comparison}
+\input{figures/fig_anecdotal_comparison_v2}
+
+\clearpage
+\section{Further Discussion}
+\label{sec:spatial_norm_visualization_appendix}
+
+\textbf{Role of Spatial Normalization}
+We visualize the impact of spatial normalization on vision encoder representations. Vision encoders can have significant global components or overlays that limit the contrast between spatial tokens. For example, tokens in one semantic region can be highly correlated with tokens in unrelated regions (e.g., background), reducing the spatial distinctiveness of features. Spatial normalization removes this global overlay to enhance contrast between different spatial tokens, allowing the model to better preserve local spatial structure while reducing the dominance of global information that can interfere with generation quality.
+
+The following figures demonstrate this effect across different examples, showing how spatial normalization transforms the feature representations to emphasize spatial structure:
+
+\input{figures/fig_spatialnorm_appendix_v1}
+\input{figures/fig_spatialnorm_appendix_v3}
+
+
+\input{figures/fig_spatialnorm_appendix_v2}
+
+
+\input{figures/fig_spatialnorm_appendix_v4}
+
+\clearpage
+\section{\revision{Additional Results}}
+\label{sec:additional_results}
+
+\subsection{\revision{Additional Results at Higher Resolutions}}
+
+{\textbf{Setup.}
+We conduct further experiments on ImageNet-512 \citep{imgnet} to evaluate the generalization of thr proposed spatial improvements at higher resolutions.
+We follow the same setup as REPA~\citep{repa}, and report results across different choice of pretrained encoders (DINOv2, DINOv3, WebSSL, PE, etc.). All results are reported using SiT-XL and SiT-B using 50 NFE at inference w/o classifier free guidance.
+Fig.~\ref{fig:res512_results} shows the results with REPA before and after application of spatial improvements (iREPA).
+We observe that the spatial improvements also generalize to higher resolutions. 
+Furthermore, consistent gains are observed across different choice of pretrained encoders (DINOv2, DINOv3, WebSSL, PE, etc.).
+} 
+
+\begin{figure}[h]
+\begin{center}
+\centering
+    \includegraphics[width=1.\textwidth]{assets-discussion/res512-nfe50-convergence_fid_rebuttal.png}
+    % \includegraphics[width=1.\textwidth]{assets-discussion/res512-nfe50-convergence_fid_rebuttal.png}
+    \caption{{\textbf{Convergence results at 512x512 resolution}. Accentuating spatial features helps consistently improve convergence speed across different resolutions for both Imagenet 256 (Figure~\ref{fig:convergence_analysis}) and Imagenet 512 (above).}}
+    \label{fig:res512_results}
+\end{center}
+\end{figure}
+
+\clearpage
+\subsection{\revision{Additional results on multimodal T2I tasks}}
+
+{\textbf{Setup.} 
+To further study the generalizability of the proposed spatial improvements beyond ImageNet,  
+we also perform extensive experiments on multimodal T2I tasks.
+Following REPA~\citep{repa}, we adopt MMDiT~\citep{sd3} as the diffusion backbone and apply REPA with various pretrained vision encoders (DINOv2, CLIP, WebSSL, PE, etc.).
+Same as REPA~\citep{repa}, all models are trained for 150K steps with a batch size of 256, and evaluated using an ODE sampler with 50 NFE. 
+Fig.~\ref{fig:t2i_encoder_results} shows the results with REPA before and after application of spatial improvements (iREPA).
+We observe that the spatial improvements also generalize to multimodal T2I tasks. 
+Furthermore, consistent gains are observed across different choice of pretrained encoders (DINOv2, CLIP, WebSSL, PE, etc.).
+}
+
+
+\begin{figure}[h]
+\begin{center}
+\centering
+    \includegraphics[width=1.\textwidth]{assets-discussion/var-encoders-gfid-t2i-ema-ode-0150000.png}
+    \caption{{\textbf{Text-to-image generation across encoder variants}. Accentuating transfer of spatial features from the target representation to the diffusion features consistently improves 
+    convergence speed for both imagenet (refer \sref{sec:experiments}) and multimodal T2I tasks (above).
+    Furthermore, consistent gains are observed across different choice of pretrained encoders (DINOv2, CLIP, WebSSL, PE, etc.).
+    }}
+    \label{fig:t2i_encoder_results}
+\end{center}
+\end{figure}
+
+\clearpage
+\subsection{\revision{Correlation Analysis Without Outliers (MoCOv3-L and MAE-L)}}
+
+{
+We repeat the correlation analysis from Section~\ref{sec:method} after removing MoCOv3-L and MAE-L, which were identified as outliers.
+Figure~\ref{fig:correlation_wo_outliers} shows the updated correlations across different model sizes. 
+We observe that spatial structure still shows much higher correlation with generation performance over linear probing accuracy. Interestingly, after removing the outliers linear probing actually shows a small positive correlation with gFID (i.e., as linear probing performance increases, the generation becomes worse). 
+This trend is consistent with the observations discussed in Sec.~\ref{sec:analysis}, wherein often target representations with  higher global semantic performance (linear probing accuracy) show similar or worse generation performance with representation alignment (REPA).
+}
+
+\begin{figure}[h]
+\begin{center}
+\centering
+    \includegraphics[width=1.\textwidth]{assets-discussion/correlation_across_modelsizes-wo-outliers.png}
+    \caption{{\textbf{Correlation analysis without outliers}.
+    Across all model sizes (B, L, XL) spatial structure still shows much higher correlation (Pearson $|r| > 0.85$) with generation performance over linear probing accuracy (Pearson $|r| < 0.38$) after removing the outliers (MoCOv3-L and MAE-L). 
+    Interestingly, after removing the outliers linear probing actually shows a small positive correlation with gFID (i.e., as linear probing performance increases, the generation becomes worse). 
+    This trend is consistent with the observations discussed in Sec.~\ref{sec:analysis}, wherein often target representations with  higher global semantic performance (linear probing accuracy) show similar or worse generation performance with representation alignment (REPA).
+    }}
+    \label{fig:correlation_wo_outliers}
+\end{center}
+\end{figure}
+
+\clearpage
+\subsection{\revision{Additional Qualitative Results}}
+
+\begin{figure}[h]
+\begin{center}
+\centering
+    \includegraphics[width=1.\textwidth]{assets-discussion/irepa-qual-v2.pdf}
+    \caption{{\textbf{Additional Qualitative Results}
+    comparing generation outputs before and after application of spatial improvements with REPA. All results are reported using PE-G \citep{bolya2025PerceptionEncoder} as the pretrained vision encoder, 400K steps (80 epochs) and with classifier-free guidance scale of 4.0. Similar to quantitative improvements (\sref{sec:experiments}), we also observe that spatial improvements (iREPA) also help improve the visual quality and coherence of the generated outputs.
+    }}
+    \label{fig:correlation_wo_outliers}
+\end{center}
+\end{figure}
+
+\clearpage
+\subsection{\revision{Additional Results with Alternative Evaluation Metrics}}
+\label{sec:additional_metrics}
+
+% \revision{
+In addition to traditional evaluation metrics (Inception Score, FID, sFID, Precision, Recall), we also verify the robustness of the proposed findings with alternative evaluation metrics for generation quality \citep{stein2023exposing,yang2023revisiting,kynkaanniemi2023role,jayasumana2024rethinking}.
+In particular, we use the CMMD metric~\citep{jayasumana2024rethinking} with the PyTorch implementation from \citep{paul2024cmmdpytorch}. Standard reference set from OpenAI ADM evaluation suite \citep{adm} is used as reference images.
+We next verify the robustness of the key findings from both \sref{sec:method} and \sref{sec:experiments} with the CMMD metric.
+% }
+
+% \revision{
+\textbf{Spatial structure correlates much higher with generation performance than linear probing.} 
+To study robustness of analysis from \sref{sec:method}, we repeat the large-scale correlation analysis across different vision encoders with CMMD metric \citep{jayasumana2024rethinking}. 
+Results are shown in Figure~\ref{fig:cmmd_correlation}. All results are reported using SiT-B/2 (100K steps) and REPA.
+All spatial metrics show much higher correlation (Pearson $|r| > 0.88$) with generation performance (CMMD) than linear probing (Pearson $|r| = 0.074$) | demonstrating that key empirical findings from \sref{sec:method} are robust to the choice of evaluation metric (FID or CMMD).
+% }
+
+\begin{figure}[h]
+    \begin{center}
+    \centering
+        \includegraphics[width=1.\textwidth]{assets-discussion/spatial_metrics_comparison-cmmd-sit-b-2.png}
+        \caption{{\textbf{Correlation analysis with CMMD metric}.
+        We repeat the correlation analysis from \sref{sec:method} with CMMD metric \citep{jayasumana2024rethinking} instead of gFID.
+        All results are reported using SiT-B/2 (100K steps) and REPA.
+        All spatial metrics show much higher correlation (Pearson $|r| > 0.88$) with generation performance (CMMD) than linear probing (Pearson $|r| = 0.074$).
+        This demonstrates that key empirical findings from \sref{sec:method} are robust to the choice of evaluation metric.
+        }}
+        \label{fig:cmmd_correlation}
+    \end{center}
+\end{figure}
+
+{
+\textbf{Accentuating transfer of spatial features helps improve generation quality.} 
+We next study the generalizability of analysis from \sref{sec:experiments} with the CMMD \citep{jayasumana2024rethinking} metric in addition to traditional evaluation metrics (gFID, sFID, IS, etc.).
+Results are shown in Table~\ref{tab:alternative_metrics}. Across various vision encoders, accentuating transfer of spatial features (iREPA) helps improve convergence speed with both CMMD and traditional evaluation metrics (IS, FID, sFID, Prec., Recall).
+Furthermore, consistent improvements are observed both with and without classifier-free guidance (CFG).
+}
+
+\input{tables/tab_alternative_metrics}
+
+
+
+
+\clearpage
+\subsection{\revision{Spatial Improvements with SAM2}}
+
+Table~\ref{tab:sam2_results_v2} and Figure~\ref{fig:sam2_spatialnorm_viz} study the impact of spatial normalization (\sref{sec:experiments}) on SAM2-S (46M) encoder features\footnote{Note that similar to \citep{bolya2025PerceptionEncoder}, we use the intermediate output of vision encoder for SAM2 features and not the mask logits. As shown in \citep{bolya2025PerceptionEncoder}, while mask logits lead to sharper spatial maps, the mask logits itself are not suitable as a target representation.}. As shown in Table~\ref{tab:sam2_results_v2}, we observe that for SAM2, while spatial normalization layer helps improve performance, the improvements can be marginal. This is because spatial normalization relies on removing the global component (mean of patch tokens) to enhance spatial contrast. Since SAM2 already has little to no global information (validation accuracy $<24\%$), spatial normalization only slightly improves the spatial contrast (see Figure~\ref{fig:sam2_spatialnorm_viz}).
+
+\input{figures/fig_sam2_spatialnorm_viz}
+
+\input{tables/tab_sam2_results-v2}
+
+
+\clearpage
+\subsection{\revision{Additional Results with full-finetuning accuracy instead of linear probing accuracy}}
+
+\textbf{Correlation analysis with full-finetuning accuracy instead of linear probing accuracy}.
+        We repeat the correlation analysis from \sref{sec:method} with the validation accuracy after full-finetuning\footnote{Please note that while the final findings remain similar, in context of REPA linear probing might be more accurate for estimating global information in \emph{``pretrained''} vision encoders. This is because REPA uses the \emph{``pretrained''} encoder features themselves for regularization. Finetuning the encoder itself can impact the amount of global information. Same as REPA \citep{repa}, we therefore use linear probing accuracy as default for measuring global information.} instead of linear probing. Results are shown in Fig.~\ref{fig:fullft_correlation}.
+        All results are reported using SiT-XL/2 (100K steps) and REPA. For full-finetuning validation accuracy, instead of linear probing, we perform full-finetuning of vision encoder with learning rate of $5e-5$, warmup ratio of 0.1, and total of 30 epochs.
+        All spatial metrics show much higher correlation with generation performance than full-finetuning accuracy.
+        Interestingly, gFID actually shows a weak positive correlation with the validation accuracy after full-finetuning (Pearson $r = 0.317$), i.e., as validation accuracy increases, the gfid increases, and generation performance becomes worse.
+        This is consistent with the observations discussed in \sref{sec:analysis}, wherein often target representations with  higher global semantic performance show similar or worse generation performance with representation alignment (REPA).
+        % This demonstrates that key empirical findings from \sref{sec:method} are robust to the choice of evaluation metric.
+
+\begin{figure}[h]
+    \begin{center}
+    \centering
+        \includegraphics[width=1.\textwidth]{assets-discussion/spatial_metrics_comparison-fullft.png}
+        \caption{{\textbf{Correlation analysis with full-finetuning accuracy instead of linear probing accuracy}.
+        We repeat the correlation analysis from \sref{sec:method} with the validation accuracy after full-finetuning instead of linear probing.
+        All results are reported using SiT-XL/2 (100K steps) and REPA. 
+        All spatial metrics show much higher correlation with generation performance than full-finetuning accuracy.
+        Interestingly, gFID actually shows a weak positive correlation with the validation accuracy after full-finetuning (Pearson $r = 0.317$), i.e., as validation accuracy increases, the gfid increases, and generation performance becomes worse.
+        This is consistent with the observations discussed in \sref{sec:analysis}, wherein often target representations with  higher global semantic performance show similar or worse generation performance with representation alignment (REPA).
+        % This demonstrates that key empirical findings from \sref{sec:method} are robust to the choice of evaluation metric.
+        }}
+        \label{fig:fullft_correlation}
+    \end{center}
+\end{figure}
+
+\clearpage
+\subsection{Additional Results on Pixel-Space Diffusion Models}
+% NOTE: We didn't even search for the best time-step interval for REPA and iREPA exps.
+% NOTE: Probably some paragraphs here
+\input{tables/tab_jit_deco_comparison}
+
+% \clearpage
+% \section{Implementation Code}
+% \label{sec:implementation_code}
+
+% The key modifications in iREPA can be summarized in the following PyTorch-style pseudocode:
+
+% \begin{algorithm}[t]
+% \caption{Key iREPA modifications to standard REPA training}
+% \label{alg:irepa_code}
+% \begin{lstlisting}
+% # 1. Conv projection instead of MLP
+% proj_layer = nn.Conv2d(D_in, D_out, kernel_size=3, padding=1)
+
+% # 2. Spatial normalization on encoder features [B, T, D]
+% x = x - gamma * x.mean(dim=1, keepdim=True)
+% x = x / (x.std(dim=1, keepdim=True) + 1e-6)
+% \end{lstlisting}
+% \end{algorithm}

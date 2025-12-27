@@ -1,0 +1,12 @@
+\begin{figure}[h]
+\begin{center}
+\centering
+    \includegraphics[width=1.\textwidth]{assets-discussion/viz-spatialnorm-main-v12.png}
+    \caption{\textbf{Impact of spatial normalization on SAM2}. 
+    We observe that for SAM2, while use of spatial normalization layer does help enhance the spatial contrast, the improvements can be marginal.
+    This is because spatial normalization (\sref{sec:experiments}) relies on removing the global component (mean of patch tokens) to enhance spatial contrast. Since SAM2 already has little to no global information (validation accuracy $<24\%$), spatial normalization only slightly improves the spatial contrast.
+    % since the original features e.g., SAM2 have limited global information - which is usually removed to enhance spatial contrast with spatial normalization layer.
+    }
+    \label{fig:sam2_spatialnorm_viz}
+\end{center}
+\end{figure}

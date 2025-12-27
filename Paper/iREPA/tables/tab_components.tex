@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.2mm}{
+\begin{tabular}{lccc|ccc|ccc|ccc}
+        \toprule
+        & \multicolumn{3}{c|}{\textbf{DINOv2-B}} & \multicolumn{3}{c|}{\textbf{DINOv3-B}} & \multicolumn{3}{c|}{\textbf{WebSSL-1B}} & \multicolumn{3}{c}{\textbf{PE-Core-G}} \\
+        \textbf{Method} & \textbf{FID}$\downarrow$ & \textbf{IS}$\uparrow$ & \textbf{sFID}$\downarrow$ & \textbf{FID}$\downarrow$ & \textbf{IS}$\uparrow$ & \textbf{sFID}$\downarrow$ & \textbf{FID}$\downarrow$ & \textbf{IS}$\uparrow$ & \textbf{sFID}$\downarrow$ & \textbf{FID}$\downarrow$ & \textbf{IS}$\uparrow$ & \textbf{sFID}$\downarrow$ \\
+        \midrule
+        Baseline REPA & 19.06 & 70.3 & 5.83 & 21.47 & 63.4 & 6.19 & 26.10 & 53.0 & 6.90 & 32.35 & 42.7 & 6.70 \\
+        iREPA (w/o spatial norm) & 18.52 & 73.3 & 6.11 & 17.76 & 74.7 & 5.81 & 21.17 & 64.6 & 6.27 & 24.97 & 57.4 & 6.21 \\
+        iREPA (w/o conv proj) & 17.66 & 72.8 & 6.03 & 18.28 & 70.8 & 6.18 & 18.44 & 71.0 & 6.22 & 21.72 & 61.5 & 6.26 \\
+        \rowcolor{yellow!10} \textbf{iREPA (full)} & \textbf{16.96} & \textbf{77.9} & 6.26 & \textbf{16.26} & \textbf{78.8} & \textbf{6.14} & \textbf{16.66} & \textbf{77.5} & \textbf{6.18} & \textbf{18.19} & \textbf{75.0} & \textbf{6.03} \\
+        \bottomrule
+\end{tabular}
+}
+\vskip -0.1in
+\caption{\textbf{Ablation on different components.} We see that across different encoders - both spatial normalization layer and convolution projection layer (\sref{sec:experiments}) lead to significant gains in convergence speed; with best results obtained using both. All results reported at 100K steps and SiT-XL/2.
+}
+\label{tab:components}
+% \vskip -0.1in
+\end{table}

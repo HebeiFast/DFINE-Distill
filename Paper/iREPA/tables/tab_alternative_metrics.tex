@@ -1,0 +1,48 @@
+\begin{table}[t]
+    % \vskip -0.2in
+    \centering
+    \scriptsize
+    % \footnotesize
+    \setlength{\tabcolsep}{1.35mm}{
+    \begin{tabular}{llcccccc|cccccc}
+    \toprule
+    & & \multicolumn{6}{c}{\textbf{w/o CFG }} & \multicolumn{6}{c}{\textbf{w/ CFG }} \\
+    \cmidrule(lr){3-8} \cmidrule(lr){9-14}
+    \textbf{Vision Encoder} & \textbf{Steps} & \textbf{CMMD}$\downarrow$ & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ & \textbf{CMMD}$\downarrow$ & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ \\
+    \midrule
+    DINOv2-B & 100K & 0.702 & 69.20 & 19.3 & 5.89 & 0.64 & 0.61 & 0.529 & 157.2 & 6.35 & 5.91 & 0.77 & 0.54 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{0.652} & \textbf{77.92} & \textbf{16.9} & 6.26 & \textbf{0.66} & \textbf{0.61} & \textbf{0.484} & \textbf{179.3} & \textbf{5.15} & 6.23 & \textbf{0.78} & \textbf{0.54} \\
+    DINOv2-B & 400K & 0.455 & 127.4 & 7.76 & 5.06 & 0.70 & 0.66 & 0.320 & 263.0 & 1.98 & 4.60 & 0.80 & 0.61 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{0.438} & \textbf{128.6} & \textbf{7.52} & \textbf{4.89} & \textbf{0.71} & \textbf{0.65} & \textbf{0.310} & \textbf{268.8} & \textbf{1.93} & \textbf{4.59} & \textbf{0.80} & 0.60 \\
+    \midrule
+    DINOv3-B & 100K & 0.749 & 63.64 & 21.4 & 6.14 & 0.63 & 0.60 & 0.571 & 144.0 & 7.57 & 6.09 & 0.76 & 0.53 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{0.651} & \textbf{78.79} & \textbf{16.2} & \textbf{6.14} & \textbf{0.66} & \textbf{0.61} & \textbf{0.481} & \textbf{181.9} & \textbf{4.87} & 6.10 & \textbf{0.78} & \textbf{0.55} \\
+    DINOv3-B & 400K & 0.474 & 126.7 & 8.10 & 5.06 & 0.70 & 0.66 & 0.336 & 261.2 & 1.99 & 4.58 & 0.80 & 0.61 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{0.441} & \textbf{132.9} & \textbf{7.13} & \textbf{4.93} & \textbf{0.71} & \textbf{0.66} & \textbf{0.314} & \textbf{272.4} & \textbf{1.89} & \textbf{4.58} & \textbf{0.80} & 0.60 \\
+    \midrule
+    WebSSL-1B & 100K & 0.825 & 53.87 & 25.5 & 6.57 & 0.61 & 0.59 & 0.622 & 124.0 & 9.59 & 6.37 & 0.76 & 0.52 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{0.653} & \textbf{77.47} & \textbf{16.6} & \textbf{6.18} & \textbf{0.66} & \textbf{0.61} & \textbf{0.484} & \textbf{177.6} & \textbf{5.09} & \textbf{6.11} & \textbf{0.79} & \textbf{0.54} \\
+    WebSSL-1B & 400K & 0.512 & 116.9 & 9.39 & 5.14 & 0.70 & 0.64 & 0.354 & 250.5 & 2.24 & 4.61 & 0.81 & 0.58 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{0.445} & \textbf{130.8} & \textbf{7.48} & \textbf{4.91} & \textbf{0.70} & \textbf{0.65} & \textbf{0.311} & \textbf{271.6} & \textbf{1.90} & \textbf{4.58} & 0.80 & \textbf{0.61} \\
+    \midrule
+    PE-Core-G & 100K & 0.922 & 42.74 & 32.3 & 6.70 & 0.57 & 0.59 & 0.714 & 97.2 & 14.1 & 6.56 & 0.71 & 0.53 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{0.697} & \textbf{75.01} & \textbf{18.1} & \textbf{6.03} & \textbf{0.64} & \textbf{0.61} & \textbf{0.525} & \textbf{176.8} & \textbf{5.66} & \textbf{6.08} & \textbf{0.77} & \textbf{0.54} \\
+    PE-Core-G & 400K & 0.525 & 109.4 & 10.4 & 5.00 & 0.69 & 0.64 & 0.366 & 238.4 & 2.44 & 4.57 & 0.81 & 0.59 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{0.458} & \textbf{132.0} & \textbf{7.78} & 5.02 & \textbf{0.70} & \textbf{0.65} & \textbf{0.322} & \textbf{275.4} & \textbf{1.93} & 4.59 & 0.80 & \textbf{0.61} \\
+    \midrule
+    CLIP-L & 100K & 0.790 & 54.07 & 25.2 & 6.65 & 0.61 & 0.60 & 0.605 & 124.5 & 9.77 & 6.59 & 0.75 & 0.52 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{0.657} & \textbf{74.46} & \textbf{17.8} & \textbf{6.33} & \textbf{0.65} & \textbf{0.61} & \textbf{0.489} & \textbf{172.0} & \textbf{5.67} & \textbf{6.33} & \textbf{0.78} & \textbf{0.54} \\
+    CLIP-L & 400K & 0.487 & 117.8 & 8.97 & 4.98 & 0.70 & 0.65 & 0.339 & 258.7 & 2.15 & 4.64 & 0.81 & 0.59 \\
+    \rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{0.442} & \textbf{130.1} & \textbf{7.42} & 5.03 & \textbf{0.71} & \textbf{0.65} & \textbf{0.307} & \textbf{271.8} & \textbf{1.96} & \textbf{4.64} & 0.80 & \textbf{0.61} \\
+    \bottomrule
+    \end{tabular}
+    }
+    \vskip -0.1in
+    \caption{\textbf{Additional results with alternative evaluation metrics}. We provide additional results with the CMMD metric~\citep{jayasumana2024rethinking}. 
+    All results are reported using SiT-XL/2, 256 batch size and traditional REPA as baseline. We adopt the pytorch implementation from~\citep{paul2024cmmdpytorch} for computing the CMMD metric. Standard reference set from OpenAI ADM evaluation suite \citep{adm} is used as reference images.
+    Across various vision encoders, accentuating transfer of spatial features (iREPA) helps improve convergence speed with both CMMD and traditional evaluation metrics (IS, FID etc.).
+    This demonstrates that key empirical findings from \sref{sec:experiments} are robust to the choice of evaluation metric.
+    }
+    \label{tab:alternative_metrics}
+    \vskip -0.2in
+    \end{table}

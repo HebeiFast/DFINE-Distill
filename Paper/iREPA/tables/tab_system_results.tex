@@ -1,0 +1,39 @@
+\begin{table}[t]
+% \vskip -0.2in
+\centering
+\scriptsize
+% \footnotesize
+\setlength{\tabcolsep}{1.5mm}{
+\begin{tabular}{llccccc|ccccc}
+\toprule
+& & \multicolumn{5}{c}{\textbf{w/o CFG }} & \multicolumn{5}{c}{\textbf{w/ CFG }} \\
+\cmidrule(lr){3-7} \cmidrule(lr){8-12}
+\textbf{Vision Encoder} & \textbf{Steps} & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ \\
+\midrule
+DINOv2-B & 100K & 69.20 & 19.3 & 5.89 & 0.64 & 0.61 & 157.2 & 6.35 & 5.91 & 0.769 & 0.536 \\
+\rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{77.92} & \textbf{16.9} & 6.26 & \textbf{0.66} & \textbf{0.61} & \textbf{179.3} & \textbf{5.15} & 6.23 & \textbf{0.783} & \textbf{0.544} \\
+DINOv2-B & 400K & 127.4 & 7.76 & 5.06 & 0.70 & 0.66 & 263.0 & 1.98 & 4.60 & 0.799 & 0.610 \\
+\rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{128.6} & \textbf{7.52} & \textbf{4.89} & \textbf{0.71} & \textbf{0.65} & \textbf{268.8} & \textbf{1.93} & \textbf{4.59} & \textbf{0.799} & \textbf{0.600} \\
+\midrule
+DINOv3-B & 100K & 63.64 & 21.4 & 6.14 & 0.63 & 0.60 & 144.0 & 7.57 & 6.09 & 0.762 & 0.526 \\
+\rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{78.79} & \textbf{16.2} & \textbf{6.14} & \textbf{0.66} & \textbf{0.61} & \textbf{181.9} & \textbf{4.87} & 6.10 & \textbf{0.780} & \textbf{0.547} \\
+DINOv3-B & 400K & 126.7 & 8.10 & 5.06 & 0.70 & 0.66 & 261.2 & 1.99 & 4.58 & 0.799 & 0.609 \\
+\rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{132.9} & \textbf{7.13} & \textbf{4.93} & \textbf{0.71} & \textbf{0.66} & \textbf{272.4} & \textbf{1.89} & \textbf{4.58} & \textbf{0.799} & \textbf{0.600} \\
+\midrule
+WebSSL-1B & 100K & 53.87 & 25.5 & 6.57 & 0.61 & 0.59 & 124.0 & 9.59 & 6.37 & 0.756 & 0.515 \\
+\rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{77.47} & \textbf{16.6} & \textbf{6.18} & \textbf{0.66} & \textbf{0.61} & \textbf{177.6} & \textbf{5.09} & \textbf{6.11} & \textbf{0.787} & \textbf{0.538} \\
+WebSSL-1B & 400K & 116.9 & 9.39 & 5.14 & 0.70 & 0.64 & 250.5 & 2.24 & 4.61 & 0.809 & 0.580 \\
+\rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{130.8} & \textbf{7.48} & \textbf{4.91} & \textbf{0.70} & \textbf{0.65} & \textbf{271.6} & \textbf{1.90} & \textbf{4.58} & \textbf{0.798} & \textbf{0.609} \\
+\midrule
+PE-Core-G & 100K & 42.74 & 32.3 & 6.70 & 0.57 & 0.59 & 97.2 & 14.1 & 6.56 & 0.714 & 0.525 \\
+\rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{75.01} & \textbf{18.1} & \textbf{6.03} & \textbf{0.64} & \textbf{0.61} & \textbf{176.8} & \textbf{5.66} & \textbf{6.08} & \textbf{0.771} & \textbf{0.544} \\
+PE-Core-G & 400K & 109.4 & 10.4 & 5.00 & 0.69 & 0.64 & 238.4 & 2.44 & 4.57 & 0.805 & 0.585 \\
+\rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{132.0} & \textbf{7.78} & 5.02 & \textbf{0.70} & \textbf{0.65} & \textbf{275.4} & \textbf{1.93} & 4.59 & \textbf{0.796} & \textbf{0.606} \\
+\bottomrule
+\end{tabular}
+}
+\vskip -0.1in
+\caption{\textbf{Results across different encoders with and w/o classifier-free guidance}. SiT-XL/2 is used base model. See Appendix~\ref{sec:comprehensive_encoders} for detailed results on SiT-B/2 \& SiT-L/2 across all encoders.}
+\label{tab:system_results}
+\vskip -0.2in
+\end{table}

@@ -1,0 +1,20 @@
+\begin{table}[h]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.5mm}{
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Vision Encoder} & \textbf{Steps} & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ \\
+\midrule
+SAM2-S & 100K & 50.69 & 25.32 & 6.52 & 0.631 & 0.588 \\
+\rowcolor{red!10} \textbf{+iREPA} & 100K & \textbf{53.14} & \textbf{24.52} & \textbf{6.28} & \textbf{0.629} & \textbf{0.591} \\
+SAM2-S & 400K & 110.77 & 9.54 & 4.93 & 0.699 & 0.638 \\
+\rowcolor{red!10} \textbf{+iREPA} & 400K & \textbf{114.62} & \textbf{9.10} & \textbf{4.89} & \textbf{0.704} & \textbf{0.640} \\
+\bottomrule
+\end{tabular}
+}
+\vskip -0.1in
+\caption{\textbf{Impact of spatial improvements on SAM2.}. All results are reported with SiT-XL/2, without classifier-free guidance, SAM2-S (46M) as vision encoder and with traditional REPA as the baseline.}
+\label{tab:sam2_results_v2}
+\vskip -0.1in
+\end{table}

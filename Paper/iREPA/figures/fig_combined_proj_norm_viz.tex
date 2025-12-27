@@ -1,0 +1,32 @@
+\begin{figure}[t]
+    \vskip -0.25in
+    \begin{center}
+    \begin{subfigure}[b]{\columnwidth}
+        \centering
+        \includegraphics[width=1.\textwidth]{assets/viz-simplerproj-layer8.png}
+        \vskip -0.05in
+        \caption{\emph{Simpler projection layer for REPA.}
+        Standard MLP projection layer in REPA (middle) loses spatial information while transferring features from target representation (left) to diffusion features.  Instead using a simpler convolution layer leads to better spatial information transfer (right).}
+    \end{subfigure}
+    % \\
+    % \vspace{0.1in}
+    \begin{subfigure}[b]{\columnwidth}
+        \centering
+        % \includegraphics[width=\textwidth]{assets/viz-spatialnorm.png}
+        \includegraphics[width=0.95\textwidth]{assets/viz-spatialnorm-main-v1.pdf}
+        \vskip -0.05in
+        \caption{\emph{Spatial normalization layer.} Patch tokens of pretrained vision encoders have a global component which limits spatial contrast. This causes the tokens in one semantic region (\eg, tomato) to show quite decent cosine similarity with unrelated tokens (\eg, background or cucumber). We hypothesize that we can sacrifice this global information to improve the spatial contrast between patch tokens - leading to better generation performance.}
+    \end{subfigure}
+    % \vskip -0.05in
+    \begin{subfigure}[b]{\columnwidth}
+        \centering
+        \includegraphics[width=1.\textwidth]{assets/viz-irepa-comparison-layer8.png}
+        \vskip -0.05in
+        \caption{\emph{Overall impact} of improved training recipe (iREPA) on spatial structure of diffusion features.}
+    \end{subfigure}
+    \vskip -0.1in
+    \caption{Motivating two straightforward modifications (iREPA) to enhance spatial feature transfer from target representation to diffusion features. All results reported with SiTL/2 with REPA at 100K.}
+    \label{fig:combined_proj_norm_viz}
+    \end{center}
+    \vskip -0.1in
+\end{figure}

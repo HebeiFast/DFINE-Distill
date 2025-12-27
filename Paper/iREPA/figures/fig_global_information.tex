@@ -1,0 +1,14 @@
+\begin{figure*}[ht!]
+\vskip -0.05in
+\begin{center}
+\centering
+\includegraphics[width=0.95\textwidth]{assets/lp_accuracy_grouped.png}
+\vskip -0.05in
+\caption{\textbf{Global information in mean patch tokens.} 
+We find that in addition to [CLS] token, mean of patch tokens also contains substantial global semantic information.
+While this helps improve global performance, it reduces the contrast between individual patch tokens, potentially hindering spatial structure transfer. We find that we can remove some of this global information (through mean of patch tokens) to improve spatial structure transfer during representation alignment (\sref{sec:experiments}).
+}
+\label{fig:mean_patch_global}
+\end{center}
+\vskip -0.2in
+\end{figure*}

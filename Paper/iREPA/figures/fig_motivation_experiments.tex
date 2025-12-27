@@ -1,0 +1,74 @@
+\begin{figure*}[t]
+    \vskip -0.2in
+    \begin{center}
+    % Row 1 - Subfigure (a)
+    % \begin{subfigure}[b]{1.0\textwidth}
+    %     \centering
+    
+    %     \hfill
+    %     \begin{subfigure}[b]{0.55\textwidth}
+    %         \centering
+    %         \includegraphics[width=\textwidth]{assets/cls_viz.png}
+    %     \end{subfigure}
+    %     \caption{We add global information to local features by mixing in CLS tokens with parameter $\alpha$. (left) As more global information is mixed in, validation accuracy goes up, spatial information is lost, and transfer to generation gets worse (higher FID). The spatial structure metric is more predictive of the drop in generation performance. (right) As global information is mixed in, local information is de-emphasized, as qualitatively shown in the feature maps.}
+    % \end{subfigure}
+    % \vskip 0.2in
+    % Row 2 - Subfigures (b) and (c)
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/sam_gfid_vs_lp.pdf}
+        % \includegraphics[width=\textwidth]{assets/2_sam_gfid_vs_lp.pdf}
+        % Placeholder for (c)
+        % \vspace{2in}
+        % \caption{SAM2 outperforms``better'' vision encoders.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/pe_gfid_vs_lp.pdf}
+        % \includegraphics[width=\textwidth]{assets/3_pe_gfid_vs_lp.pdf}
+        % \caption{Larger models but worse gFID.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/cls_gfid_vs_lp.pdf}
+        % \includegraphics[width=\textwidth]{assets/1_cls_gfid_vs_lp.pdf}
+        % \caption{CLS token mixing.}
+    \end{subfigure}
+    \vskip -0.05in
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/sam_gfid_vs_lds.pdf}
+        % \includegraphics[width=\textwidth]{assets/2_sam_gfid_vs_lds.pdf}
+        % Placeholder for (c)
+        % \vspace{2in}
+        \caption{SAM2 vs ``better'' encoders.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/pe_gfid_vs_ssm.pdf}
+        % \includegraphics[width=\textwidth]{assets/3_pe_gfid_vs_ssm.pdf}
+        \caption{Larger models but worse gFID.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/cls_gfid_vs_lds.pdf}
+        % \includegraphics[width=\textwidth]{assets/1_cls_gfid_vs_lds.pdf}
+        \caption{Adding global info. hurts FID.}
+    \end{subfigure}
+    \vskip -0.1in
+    \caption{\textbf{Higher global information does not imply better REPA performance.} 
+    \textbf{Top row:} Several trends showing global performance does not correlate well with generation FID when using REPA.
+    (a) SAM2-S with only validation accuracy of 24.7\% results in better generation performance with REPA compared with other models with $\sim 60\%$ higher validation accuracy. (b) Larger encoders within same family can have better validation but worse generation performance. (c) Adding global information to patch tokens via CLS token improves global performance but hurts generation. 
+    \textbf{Bottom row:} We show that spatial structure rather then global performance provides a better indicator for generation. Please see \sref{sec:method} for large-scale detailed analysis across different spatial structure metrics. 
+    \revision{All results are reported w/o classifier free guidance, SiTXL/2 w/ REPA and 250 NFE \citep{repa} for inference.}
+    }
+    % \caption{\textbf{Higher global information does not imply better REPA performance.} (a) SAM2-S with only validation accuracy of 24.7\% results in better generation performance with REPA compared with other models with $\sim 60\%$ higher validation accuracy. (b) Larger encoders within same family can have better validation but worse generation performance. (c) Adding global information to patch tokens via CLS token improves global performance but hurts generation. We show in \sref{sec:method} how all these can be explained by instead using spatial structure instead of global val.~accuracy as measure.}
+    % While validation accuracy does not always provide good signal, spatial structure both qualitatively (top-right) and quantitatively (spatial structure metric: see \sref{sec:method}) provides a much better signal for REPA performance.}
+    \label{fig:controlled_experiments}
+    \end{center}
+    \vskip -0.3in
+\end{figure*}

@@ -1,0 +1,49 @@
+\begin{table}[ht!]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{1.5mm}{
+\begin{tabular}{lccccc}
+        \toprule
+        \textbf{Vision Encoder} & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ \\
+        \midrule
+        DINOv2-B & 262.97 & 1.98 & 4.60 & 0.799 & 0.610 \\
+        \rowcolor{red!10} \textbf{+iREPA (Ours)} & \textbf{268.79} & \textbf{1.93} & \textbf{4.59} & \textbf{0.799} & \textbf{0.600} \\
+        \midrule
+        DINOv3-B & 261.18 & 1.99 & 4.58 & 0.799 & 0.609 \\
+        \rowcolor{red!10} \textbf{+iREPA (Ours)} & \textbf{272.41} & \textbf{1.89} & \textbf{4.58} & \textbf{0.799} & \textbf{0.600} \\
+        \midrule
+        WebSSL-1B & 250.53 & 2.24 & 4.61 & 0.809 & 0.580 \\
+        \rowcolor{red!10} \textbf{+iREPA (Ours)} & \textbf{271.59} & \textbf{1.90} & \textbf{4.58} & \textbf{0.798} & \textbf{0.609} \\
+        \midrule
+        PE-G & 238.37 & 2.44 & 4.57 & 0.805 & 0.585 \\
+        \rowcolor{red!10} \textbf{+iREPA (Ours)} & \textbf{275.36} & \textbf{1.93} & \textbf{4.59} & \textbf{0.796} & \textbf{0.606} \\
+        \bottomrule
+\end{tabular}
+}
+% \vskip -0.1in
+\caption{\textbf{Generation quality with classifier-free guidance.} Comparison of REPA vs iREPA with CFG (scale 2.0) across different vision encoders. All experiments use SiT-XL/2 trained for 400K iterations with 250 sampling steps. iREPA consistently improves both IS and FID metrics across all encoders.
+}
+\label{tab:cfg_results}
+\end{table}
+
+
+% \begin{figure*}[ht!]
+%     \begin{center}
+%     \centering
+%     \includegraphics[width=0.9\textwidth]{assets/convergence_fid.png}
+%     \vskip -0.1in
+%     \caption{\textbf{Accentuating spatial features helps consistently improve convergence speed.} Results for SiT-XL/2 with REPA and iREPA.
+%     % \todo{add more encoders subclasses like cradio, clip, moco mae etc.}
+%     }
+%     \label{fig:convergence_analysis_appendix}
+%     \end{center}
+%     % \vskip -0.2in
+% \end{figure*}
+
+
+% %TODO: Wrong place?
+% \clearpage
+% \input{figures/fig_global_information}
+
+% %TODO: Wrong place?
+% \input{figures/fig_projection_comparison}

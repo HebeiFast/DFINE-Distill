@@ -1,0 +1,17 @@
+\begin{figure}[ht!]
+    \begin{center}    
+    \centerline{\includegraphics[width=1.\linewidth]{assets/viz-spatialnorm-simplerproj-layer8.png}}
+    \caption{
+    % \textbf{Qualitative ablation on the role of different components.} 
+    \textbf{Visualizing the impact of two straightforward improvements to enhance spatial feature transfer.} 
+    % conv layer instead of mlp
+    \textbf{First,} we find that standard MLP projection layer (top-left) losses spatial information while transferring features from the pretrained encoder (after projection) to diffusion model (before projection).  Instead using a simpler convolution layer better preserves the spatial information transfer (top-right). 
+    % spatial normalization layer
+    \textbf{Second,} we observe that vision encoder features often have limited spatial contrast (\sref{sec:analysis}. This causes the tokens in one semantic region (\eg, dog) to show quite decent cosine similarity with unrelated tokens (\eg, background). We address this with a simple spatial regularization layer, which accentuates the spatial contrast in the learned representation | leading to better generation performance. Best results are obtained while using both (refer Table~\ref{tab:components}).
+    % \todo{wrong place or add another section in appendix?}
+    % \todo{update with actual model for w/ spnorm + mlp and w/o spnorm + conv3. currently only repa (using none) and irepa (using both) are shown.}
+    }
+    \label{fig:projection_comparison}
+    \end{center}
+    \vskip -0.3in
+\end{figure}

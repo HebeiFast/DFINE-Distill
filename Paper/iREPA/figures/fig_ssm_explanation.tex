@@ -1,0 +1,25 @@
+\begin{figure*}[ht!]
+\vskip -0.1in
+\begin{center}
+\centering
+    \begin{subfigure}[b]{0.4\textwidth}
+        \centering
+        \includegraphics[width=1.\textwidth]{assets/spatial_metric_explanation.png}
+        \vskip -0.05in
+        % \caption{SSM computation with anchor-positive-negative triplets}
+    \end{subfigure}
+    % \hfill
+    % \begin{subfigure}[b]{0.62\textwidth}
+    %     \centering
+    %     \includegraphics[width=1.\textwidth]{assets/spatial_correlations.png}
+    %     \vskip -0.05in
+    %     % \caption{Correlation comparison: Original SSM vs Approximate SSM vs Linear Probing}
+    % \end{subfigure}
+\vskip -0.05in
+\caption{\textbf{Explaining semantic region self-similarity (SRSS) metric.}
+ Visual explanation of SRSS metric: For each image, we compute a mask using SAM2 and select anchor-positive-negative triplets. The SSM measures the difference in cosine similarity between anchor-positive pairs (within mask) and anchor-negative pairs (outside mask). Intuitively, larger values indicate that patches on the same semantic region are more similar than patches on unrelated regions | indicating better spatial structure preservation.
+}
+\label{fig:ssm_explanation}
+\end{center}
+% \vskip -0.2in
+\end{figure*}

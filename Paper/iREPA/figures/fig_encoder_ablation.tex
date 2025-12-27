@@ -1,0 +1,32 @@
+\begin{figure}[h]
+    \centering
+    \begin{subfigure}[b]{1.0\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/var-encoders-gfid-sit-b-2-enc6.png}
+        \caption{SiT-B-2 (130M parameters)}
+        \label{fig:encoder_ablation_sitb}
+    \end{subfigure}
+    \vskip 0.1in
+    \begin{subfigure}[b]{1.0\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/var-encoders-gfid-sit-l-2-enc8.png}
+        \caption{SiT-L-2 (458M parameters)}
+        \label{fig:encoder_ablation_sitl}
+    \end{subfigure}
+    \vskip 0.1in
+    \begin{subfigure}[b]{1.0\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{assets/var-encoders-gfid-sit-xl-2-enc8_show_values.png}
+        \caption{SiT-XL-2 (675M parameters)}
+        \label{fig:encoder_ablation_sitxl}
+    \end{subfigure}
+    \caption{
+    % \sethlcolor{red!8}
+    % \hl{\textbf{Variation in vision encoders}}.
+    \textbf{Variation in vision encoders.} Ablation studies showing iREPA improvements across different vision encoders for SiT-B-2, SiT-L-2, and SiT-XL-2 models. iREPA consistently improves generation quality across all encoders and model sizes.
+    % \todo{add big table in appendix for all values IS, sFID, FID, Prec., Rec.}
+    % \todo{subfigure c format is different, also bar plot is incomplete}
+    }
+    \label{fig:encoder_ablation}
+    \vskip -0.2in
+\end{figure}

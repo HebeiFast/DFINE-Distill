@@ -1,0 +1,62 @@
+\begin{table}[t]
+% \vskip -0.25in
+\centering
+\begin{minipage}[t]{0.35\textwidth}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{0.8mm}{
+\begin{tabular}{lccccc}
+        \toprule
+        \textbf{Encoder} & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{sFID}$\downarrow$ & \textbf{Prec.}$\uparrow$ & \textbf{Rec.}$\uparrow$ \\
+        \midrule
+        WebSSL-1B & 52.8 & 26.5 & 5.20 & 0.620 & 0.585 \\
+        \rowcolor{Plum!10} \textbf{+iREPA-E} & \textbf{87.0} & \textbf{13.2} & \text{5.28} & \textbf{0.699} & \textbf{0.598} \\
+        \midrule
+        PE-G & 50.9 & 25.9 & 5.68 & 0.612 & 0.576 \\
+        \rowcolor{Plum!10} \textbf{+iREPA-E} & \textbf{80.0} & \textbf{16.4} & \textbf{5.40} & \textbf{0.667} & \textbf{0.616} \\
+        \midrule
+        DINOv3-B & 82.2 & 14.4 & 4.68 & 0.694 & 0.596 \\
+        \rowcolor{Plum!10} \textbf{+iREPA-E} & \textbf{93.6} & \textbf{11.7} & \textbf{4.57} & \textbf{0.703} & \textbf{0.613} \\
+        \midrule
+        DINOv2-B & 87.5 & 12.9 & 5.40 & 0.708 & 0.586 \\
+        \rowcolor{Plum!10} \textbf{+iREPA-E} & \textbf{91.3} & \textbf{12.1} & \textbf{4.86} & \textbf{0.712} & \textbf{0.602} \\
+        \bottomrule
+\end{tabular}
+}
+\subcaption{REPA-E (SiT-XL/2)}
+\label{tab:repa_e_combined}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.64\textwidth}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{0.9mm}{
+\begin{tabular}{lcccc|cccc}
+        \toprule
+        & \multicolumn{4}{c|}{\textbf{w/o CFG}} & \multicolumn{4}{c}{\textbf{w/ CFG}} \\
+        \cmidrule(lr){2-5} \cmidrule(lr){6-9}
+        \multirow{2}{*}{\textbf{Encoder}} & \multicolumn{2}{c}{\textbf{4 NFE}} & \multicolumn{2}{c|}{\textbf{1 NFE}} & \multicolumn{2}{c}{\textbf{4 NFE}} & \multicolumn{2}{c}{\textbf{1 NFE}} \\
+        & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ & \textbf{IS}$\uparrow$ & \textbf{FID}$\downarrow$ \\
+        \midrule
+        WebSSL-1B & 27.22 & 51.40 & 24.14 & 58.67 & 87.85 & 16.59 & 69.06 & 23.74 \\
+        \rowcolor{Plum!10} \textbf{+iREPA} & \textbf{31.48} & \textbf{45.67} & \textbf{27.33} & \textbf{55.70} & \textbf{100.74} & \textbf{13.89} & \textbf{78.67} & \textbf{20.69} \\
+        \midrule
+        DINOv3-B & 28.36 & 49.58 & 25.47 & 57.01 & 93.30 & 15.56 & 72.41 & 22.55 \\
+        \rowcolor{Plum!10} \textbf{+iREPA} & \textbf{33.63} & \textbf{44.52} & \textbf{29.67} & \textbf{53.75} & \textbf{124.54} & \textbf{11.05} & \textbf{98.93} & \textbf{17.32} \\
+        \midrule
+        DINOv2-B & 28.77 & 48.87 & 25.43 & 56.63 & 94.40 & 15.28 & 71.95 & 22.17 \\
+        \rowcolor{Plum!10} \textbf{+iREPA} & \textbf{33.63} & \textbf{44.52} & \textbf{29.67} & \textbf{53.75} & \textbf{111.44} & \textbf{12.59} & \textbf{90.25} & \textbf{18.62} \\
+        \bottomrule
+\end{tabular}
+}
+\subcaption{MeanFlow w/ REPA (SiT-B/2)}
+\label{tab:meanflow_combined}
+\end{minipage}
+\vskip -0.1in
+\caption{\textbf{Variation in training recipes.} We apply our spatial improvements on top of REPA-E (a) and Meanflow with REPA (b); achieving consistent gains. For Meanflow, we report results at 1 and 4 NFEs. CFG value of $2.0$ is used for Meanflow. All results are reported at 100K training iterations.
+% (a) iREPA-E consistently improves performance with end-to-end VAE training.
+% (b) MeanFlow combined with iREPA further enhances generation quality.
+% All experiments use SiT-XL/2.
+}
+\label{tab:repa_e_and_meanflow}
+\end{table}

@@ -1,0 +1,48 @@
+\begin{figure*}[ht!]
+% \vskip -0.2in
+\begin{center}
+\centering
+     \begin{subfigure}[b]{0.47\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/comparison_pe_g_vs_spatialpe_b_metrics.png}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.47\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/comparison_webssl_dino1b_vs_spatialpe_b_metrics.png}
+     \end{subfigure}
+    %  \vskip 0.05in
+     \begin{subfigure}[b]{0.48\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/comparison_pe_g_vs_spatialpe_b_spatial.png}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.48\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/comparison_webssl_1b_vs_spatialpe_b_spatial.png}
+     \end{subfigure}
+\vskip -0.1in
+\caption{\textbf{Motivating examples | spatial structure matters.}
+\textbf{Top:} Metrics comparison showing inverse relationship between ImageNet accuracy and generation quality.
+\emph{Left:} $\mathrm{PE_{core}}$-G, despite having significantly higher validation accuracy (82.8\% vs.\ 53.1\%), shows worse generation quality compared to $\mathrm{PE_{Spatial}}$-B~\citep{bolya2025PerceptionEncoder}.
+\emph{Right:} Similarly, WebSSL-1B~\citep{fan2025scaling} also shows much better global performance (76.0\% vs.\ 53.1\%), but worse generation.
+\textbf{Bottom:} We find that spatial structure instead provides a better predictor of generation quality than global performance. See \sref{sec:method} for spatial structure metric.
+All results reported at 100K using SiT-XL/2 and REPA.
+}
+% \caption{\textbf{Motivating anecdotes | spatial structure matters.}
+% \textbf{Top row:} Metrics comparison showing inverse relationship between ImageNet accuracy and generation quality. 
+% \emph{Left:} $\text{PE_{core}-G}$ despite having significantly higher validation accuracy (82.8\% vs 53.1\%), shows worse generation quality compared to $\text{PE_{Spatial}-B}$ \citep{bolya2025PerceptionEncoder}. 
+% \emph{Right:} Similarly, WebSSL-1B \citep{fan2025scaling} also shows much better global performance (76.0\% vs 53.1\%), but worse generation.
+% \textbf{Bottom row:} We find that spatial structure (\sref{sec:method}) provides a better predictor of generation quality than global performance.
+% All results reported at 100K using SiT-XL/2 and REPA \citep{repa}.
+% }
+% \caption{\textbf{Motivating anecdotes from recent SSL encoders | spatial structure matters.}
+% \textbf{Top row:} Metrics comparison showing inverse relationship between ImageNet accuracy and generation quality. 
+% \emph{Left:} PE_{Core}-G despite having significantly higher validation accuracy (82.8\% vs 53.1\%), shows worse generation quality compared to PE_{Spatial}-B. 
+% \emph{Right:} Similarly, WebSSL-1B also shows much better global performance (76.0\% vs 53.1\%), but worse generation.
+% \textbf{Bottom row:} Spatial cosine similarity visualizations confirm that SpatialPE-b maintains clear spatial coherence in both comparisons, while encoders optimized for classification (PE-g, WebSSL) lose spatial structure.
+% }
+\label{fig:anecdotal_comparison_v2}
+\end{center}
+\vskip -0.2in
+\end{figure*}

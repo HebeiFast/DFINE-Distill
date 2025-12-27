@@ -1,0 +1,46 @@
+\section{Motivation: Global Information Matters Less}
+\label{sec:analysis}
+
+% \input{figures/fig_anecdotal_comparison_v3}
+
+% \input{figures/fig_controlled_experiments}
+\input{figures/fig_motivation_experiments}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% section overview
+%%%%%%%%%%%%%%%%%%%%%%%%%
+We first provide several motivating examples showing that a target representation with higher global performance (ImageNet-1K accuracy) does not imply better generation performance with REPA. 
+We later show in \sref{sec:method}, that these previously-unexplained observations can instead be better explained by measuring the spatial structure of the target representation.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Anecdotes from recent vision encoders
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Recent vision encoders.} 
+We examine different recent vision encoders, including Perceptual Encoders \citep{bolya2025PerceptionEncoder}, WebSSL \citep{fan2025scaling}, and DINOv3 \citep{simeoni2025dinov3}.
+Consider PE-Spatial-B (80M), a small spatially tuned model derived from PE-Core-G (1.88B) \citep{bolya2025PerceptionEncoder}. As seen in Figure~\ref{fig:anecdotal_comparison_v3}, we find that while PE-Core-G achieves much higher ImageNet-1K accuracy (82.8\% vs 53.1\%), it performs worse when used as the target representation for REPA (FID 32.3 vs 21.0). Similarly, WebSSL-1B (1.2B) achieves much higher ImageNet-1K accuracy (76.0\% vs 53.1\%) but performs worse when used as target representation for REPA (FID 26.1 vs 21.0). 
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% SAM2 outperforms vision encoders with much higher ImageNet-1K accuracy.
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{SAM2 outperforms vision encoders with much higher ImageNet-1K accuracy.} To further understand how little global information impacts generation performance, we analyze SAM2-S vision encoder (46M) \citep{ravi2024sam2} | a small model with very little global information and validation accuracy of only 24.1\% (Fig.~\ref{fig:controlled_experiments}a).  Surprisingly, when used for REPA, SAM2-S achieves better FID than other vision encoders with significantly higher ImageNet-1K accuracy \eg, PE-Core-G (82.8\%).
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Larger models within same encoder family can have similar or worse generation performance.
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Larger models within same encoder family can have similar or worse generation performance.} A common perception is that larger models within the same encoder family have better representations (measured by ImageNet-1K accuracy). However, for representation alignment, larger model variants often lead to similar (DINOv2) or even \textit{worse} (PE, Cradio) generation performance (Fig.~\ref{fig:controlled_experiments}b). Notably \citep{repa} also make a similar observation for DINOv2 and explain it as ``we hypothesize is due to all DINOv2 models being distilled from the DINOv2-g model and thus sharing similar representations''. We later show that this trend can be better explained using spatial structure (\sref{sec:method}).
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% Adding more global information via CLS token hurts generation performance.
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Adding more global information can hurt generation.} To test whether additional global information benefits representation alignment, we conduct controlled experiments that inject global semantics,  using the CLS token, into local patch tokens (with DINOv2 as encoder).
+% of external representation using CLS token.
+The CLS token mixing operation is $\mathbf{p}_i^{\text{new}} = \mathbf{p}_i + \alpha \cdot \mathbf{c}$, where $\mathbf{p}_i$ denotes the $i^{\text{th}}$ patch token, $\mathbf{c}$ the CLS token, and $\alpha \in [0, 0.5]$ controls the mixing strength. As shown in Figure~\ref{fig:controlled_experiments}c, as $\alpha$ increases from 0 to 0.5, linear probing accuracy improves monotonically from 70.7\% to 78.5\%. However, generation quality deteriorates significantly, with FID scores worsening from 19.2 at $\alpha=0$ to 25.4 at $\alpha=0.5$.
+
+The above observations highlight that global performance of a representation is not a good indicator of its REPA performance. We next show (\sref{sec:method}) spatial structure instead provides a better signal.
+
+\finding{2}{\begin{itemize}[leftmargin=*]
+    \item \textbf{Finding 1.}
+    \textit{Better global semantic information (e.g., ImageNet-1K accuracy) does not imply a better representation for generation.}
+\end{itemize}}

@@ -1,0 +1,72 @@
+\section{Introduction}
+\label{sec:intro}
+
+
+% \input{figures/fig_irepa_improvements}
+\input{figures/fig_anecdotal_comparison_v3}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% par1
+%%%%%%%%%%%%%%%%%%%%%%%%%
+Representation alignment has emerged as a powerful technique for accelerating the training of diffusion transformers \citep{sit, dit}. By aligning internal diffusion representations with pretrained self-supervised visual encoders, recent methods have demonstrated significant improvements in the convergence speed and final performance \citep{repa, repae}. However, despite these empirical successes, there remains limited understanding of the precise mechanisms through which self-supervised features enhance diffusion model training. A fundamental question persists: is the improvement primarily driven by incorporating better global \revision{semantic} information, as commonly measured through linear probing performance, or does it stem from better capturing spatial structure, characterized by the relationships between patch token representations?
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% par2
+%%%%%%%%%%%%%%%%%%%%%%%%%
+Understanding these mechanisms is crucial for advancing generative model training, as it directly impacts one's ability to select the optimal target representation and maximize its benefits. Currently, a prevalent assumption is that encoder performance for representation alignment correlates strongly with ImageNet-1K validation accuracy, a proxy measure of global semantic understanding \citep{dinov2, chen2021empirical}. 
+% Indeed, the original REPA work states: ``When a diffusion transformer is aligned with a pretrained encoder that offers more semantically meaningful representations (i.e., better linear probing results), the model not only captures better semantics but also exhibits enhanced generation performance, as reflected by improved validation accuracy with linear probing and lower FID scores'' \citep{repa}. 
+That is, target representations with better ImageNet performance are hypothesized to lead to better generation \citep{repa}.
+% This belief has led practitioners to prioritize encoders with superior ImageNet performance, expecting proportional improvements in generation quality. 
+As such, increases in linear probing accuracy of diffusion features are frequently cited as evidence for the effectiveness of representation alignment, reinforcing the emphasis on global semantic information as the primary driver of improvement. 
+The following quote from REPA \citep{repa} captures the current understanding:
+
+
+\styledquote[scholarblue!8]{``When a diffusion transformer is aligned with a pretrained encoder that offers more semantically meaningful representations (i.e., better linear probing results), the model not only captures better semantics but also exhibits enhanced generation performance, as reflected by improved validation accuracy with linear probing and lower FID scores.''}{}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% par3
+%%%%%%%%%%%%%%%%%%%%%%%%%
+In this paper, we challenge this conventional wisdom by systematically investigating what truly drives representation alignment: global semantic information or spatial structure? Through large-scale empirical analysis across diverse vision encoders, including recent large vision foundation models such as WebSSL \citep{fan2025scaling}, DINOv3 \citep{simeoni2025dinov3}, perceptual encoders \citep{bolya2025PerceptionEncoder}, C-RADIO \citep{heinrich2025radiov25improvedbaselinesagglomerative}, we uncover 3 surprising findings.
+% that fundamentally reshape our understanding of representation alignment in diffusion models.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% par4
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Higher validation accuracy does not imply better representation for generation.}
+Contrary to prevailing assumptions, vision encoders with higher global semantic performance, measured by ImageNet-1K linear probing accuracy, can often underperform for generation. For instance, consider PE-Spatial-B, a spatially-tuned model derived from PE-Core-G \citep{bolya2025PerceptionEncoder}. We find that while PE-Spatial-B shows a much worse validation accuracy\footnote{Similar to REPA \citep{repa}, we use linear probing accuracy on patch tokens to measure global semantic performance of external representation as only patch tokens are used for representation alignment.} on patch tokens than PE-Core-G (53.1\% vs. 82.8\%), it leads to better generation with REPA (Figure~\ref{fig:anecdotal_comparison_v3}). Similarly, WebSSL-1B \citep{fan2025scaling} shows much better global performance (76.0\% vs. 53.1\%), but worse generation.
+% larger model sizes within the same encoder family (\eg, PE) while showing better validation accuracy for patch tokens (Figure\ref{fig:mean_patch_global}), can have worse generation performance compared to smaller models. 
+In Section \sref{sec:analysis}, we find that this pattern holds across various target representations, suggesting a fundamental principle in how representation alignment benefits diffusion training.
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% par5
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Spatial structure not global information determines generation performance.} 
+% To next hypothesize,
+To quantify this insight, we consider several straightforward metrics to measure the spatial self-similarity structure \citep{selfsimilarity2007eli} between patch tokens (\sref{sec:method}). 
+% SSM computes the consistency of local neighborhood structures across different semantic regions, providing a direct assessment of an encoder's spatial coherence. 
+We then perform large-scale analysis computing the correlation between generation FID with REPA, linear probing accuracy, and spatial structure across 27 vision encoders and 3 model sizes (SiT-B, SiT-L, SiT-XL).
+Surprisingly, all spatial structure metrics exhibit remarkably better correlation (Pearson $|r| > 0.852$) with generation FID scores, far exceeding the predictive power of ImageNet-1K validation accuracy ($|r| = 0.26$). 
+These findings are also supported by additional experiments showing that external representations with very limited global information can be used to get significant gains with REPA. For instance, SAM2 leads to better generation with REPA than other encoders with $\sim60\%$ higher ImageNet accuracy (Fig.~\ref{fig:controlled_experiments}). Similarly, while not the best, we find that classical spatial features such as SIFT \citep{sift} and HOG \citep{hog} can also be used to achieve decent gains with representation alignment (\sref{sec:method}).
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% par6
+%%%%%%%%%%%%%%%%%%%%%%%%%
+\textbf{Accentuating spatial features improves convergence performance.} To further study this, we next introduce two straightforward modifications ($<$4 lines of code), which specifically accentuate the transfer of ``spatial'' information from target representation to diffusion model: (1) We first introduce a spatial regularization layer which boosts the spatial contrast of the target representations. (2) Next, we show that the standard MLP-based projection layer (used to map diffusion features to target representation dimensions) causes loss of spatial information (Figure~\ref{fig:combined_proj_norm_viz}a). To avoid this, we replace it with a simple convolution layer. The results are surprising: our simple method, termed iREPA, consistently improves convergence speed of REPA across diverse variation in encoders, model sizes, and training recipes \eg, REPA-E \citep{repae} and Meanflow~\citep{meanflow} w/ REPA.
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+% par7
+%%%%%%%%%%%%%%%%%%%%%%%%%
+We highlight the main contributions of this paper below:
+\begin{itemize}[leftmargin=*,itemsep=0mm]
+    \vspace{-0.05in}
+    \item We perform large-scale empirical analysis showing that spatial structure and not global semantic information drives the effectiveness of representation alignment.
+    \item We introduce a straightforward and fast-to-compute Spatial Structure Metric (SSM), which shows significantly higher correlation with downstream FID performance than linear probing scores.
+    \item We propose simple modifications to better accentuate the transfer of spatial information from the target representation to diffusion features. Our simple method shows consistent improvements in the convergence speed over REPA across variations in target representation, model architectures as well as training recipe variants (REPA, REPA-E, Meanflow w/ REPA, JiT w/ REPA etc).
+\end{itemize}

@@ -1,0 +1,37 @@
+\begin{figure*}[ht!]
+\vskip -0.15in
+\begin{center}
+\centering
+     \begin{subfigure}[b]{0.45\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/comparison_pe_g_vs_spatialpe_g_metrics.png}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.45\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/comparison_webssl_dino1b_vs_dinov2_b_metrics.png}
+     \end{subfigure}
+     
+    %  \vskip 0.05in
+     
+     \begin{subfigure}[b]{0.48\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/comparison_pe_g_vs_spatialpe_g_spatial.png}
+     \end{subfigure}
+     \hfill
+     \begin{subfigure}[b]{0.48\textwidth}
+         \centering
+         \includegraphics[width=1.\textwidth]{assets/comparison_webssl_dino1b_vs_dinov2_b_spatial.png}
+     \end{subfigure}
+\vskip -0.05in
+\caption{\textbf{Motivating anecdotes from recent SSL encoders | spatial structure matters.}
+\textbf{Top row:} Metrics comparison showing inverse relationship between ImageNet accuracy and generation quality. 
+\textbf{Left:} PE-g achieves higher accuracy (82.8\% vs 72.4\%) but worse FID (32.3 vs 22.0) than Spatial-PE-g, with much lower spatial structure (LDS: 0.1 vs 0.4).
+\textbf{Right:} WebSSL-dino1b shows higher accuracy (76.0\% vs 71.7\%) but worse FID (26.1 vs 19.3) than DINOv2-b, with weaker spatial structure (LDS: 0.2 vs 0.4).
+\textbf{Bottom row:} Spatial cosine similarity visualizations confirm that encoders with better generation (Spatial-PE-g, DINOv2-b) maintain clear spatial coherence, while those optimized for classification (PE-g, WebSSL) lose spatial structure.
+% \todo{use legend for encoders to make it clear}
+}
+\label{fig:anecdotal_comparison}
+\end{center}
+\vskip -0.2in
+\end{figure*}

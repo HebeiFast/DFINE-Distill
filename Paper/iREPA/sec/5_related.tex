@@ -1,0 +1,10 @@
+\section{Related Work}
+\label{sec:related}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%
+We discuss the most relevant related work here and provide a detailed discussion in Appendix~\ref{sec:related_continued}.
+
+\textbf{Representation alignment for generation.} Many recent works explore use of external representations for improving diffusion model training \citep{wurstchen,fuest2024diffusion}. Notably, recent works \citep{repa,ldit,repae, repaet2i2025,kouzelis2025boosting} show that significant performance gains can be achieved by aligning internal diffusion features with clean image features from a pretrained vision encoder. \citep{zhang2025videorepa, wu2025geometry} 
+extend this idea to video generation and 3D generation respectively. \citep{ma2025janusflow} shows that representation alignment can be used to improve training of unified models. Despite these emperical successes, there remains limited understanding of the precise mechanisms through which self-supervised features enhance diffusion model training. In this paper, we try to understand what aspect of the target representation matters for generation, and use it to propose an improved training recipe.
+
+\textbf{Spatial vs global information tradeoff in pretrained vision encoders.} Recent works explore the tradeoff between global and spatial information in pretrained vision encoders \citep{bolya2025PerceptionEncoder, simeoni2025dinov3}. \citep{simeoni2025dinov3} show that continued training of self-supervised vision representations can lead to increased similarity between global CLS token and patch tokens | leading to worse performance on dense spatial tasks. \citep{bolya2025PerceptionEncoder,heinrich2025radiov25improvedbaselinesagglomerative} specifically train spatial-tuned models for dense spatial tasks. In this paper, we show that for generation, spatial structure of a vision encoder matters more then its global information. We hope this motivates future research on better selecting and training external representations for generation.

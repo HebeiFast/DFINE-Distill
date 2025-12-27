@@ -1,0 +1,324 @@
+\newcommand{\rebuttal}[1]{{#1}}
+
+%%%% COLORS %%%%
+\definecolor{edgeblue}{RGB}{0, 0, 200}
+\definecolor{edgegreen}{RGB}{0, 200, 0}
+\definecolor{gptgreen}{RGB}{0, 166, 126}
+\definecolor{scholarpurple}{RGB}{169, 1, 251}
+\definecolor{bgcode}{rgb}{0.95,0.95,0.95}
+\definecolor{githubgreen}{rgb}{0.564, 0.933, 0.564}
+\definecolor{orange}{rgb}{1,0.5,0}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{backcolour}{RGB}{245,248,250}
+\definecolor{emph}{RGB}{166,88,53}
+\definecolor{nightblue}{RGB}{9,49,105}
+\definecolor{keywords}{RGB}{207,33,46}
+\definecolor{lightpurple}{RGB}{130,81,223}
+\definecolor{examplebg}{RGB}{250,243,240}
+\definecolor{codemph}{RGB}{150,30,30}
+%%%%%%%%%%%%%%%%%%%%
+
+%%%%% COMMANDS %%%%%%%
+%\newcommand{\code}[1]{\lstinline{#1}}
+\newcommand{\str}[1]{\ensuremath{\mathtt{#1}}}
+\newcommand{\Paragraph}[1]{\noindent{\bf #1.}}
+\newcommand{\Subparagraph}[1]{\smallskip\noindent{\emph{#1}}}
+
+% Styled quote macro
+% Usage: \styledquote[color!opacity]{quote text}{author citation}
+% Default: scholarblue!8
+% Example: \styledquote[gray!10]{quote}{Author}
+% Author can be empty string
+\newcommand{\styledquote}[3][scholarblue!8]{%
+\begin{center}
+\colorbox{#1}{%
+    \hspace{0.1in}%
+    \begin{minipage}{0.8\textwidth}
+    \vspace{0.1in}
+    \small\itshape
+    #2
+    \def\temp{#3}%
+    \ifx\temp\empty
+        % Empty author, no attribution line
+    \else
+        \begin{flushright}
+        \small\normalfont
+        ---#3
+        \end{flushright}
+    \fi
+    \vspace{0.1in}
+    \end{minipage}%
+    \hspace{0.1in}%
+}
+\end{center}
+% \vspace{0.1in}
+}
+
+
+%%%%%%%%%%%%%%%%%%%%
+
+
+% small ~ sim sign
+\newcommand{\smallsim}{\smallsym{\mathrel}{\sim}}
+
+\makeatletter
+\newcommand{\smallsym}[2]{#1{\mathpalette\make@small@sym{#2}}}
+\newcommand{\make@small@sym}[2]{%
+  \vcenter{\hbox{$\m@th\downgrade@style#1#2$}}%
+}
+\newcommand{\downgrade@style}[1]{%
+  \ifx#1\displaystyle\scriptstyle\else
+    \ifx#1\textstyle\scriptstyle\else
+      \scriptscriptstyle
+  \fi\fi
+}
+\makeatother
+
+%%%%%%%%%%%%%%%%%%%%
+
+%%%% ANNOTATIONS %%%%
+\usepackage{xcolor}
+\newcommand{\nbc}[3]{
+ {\colorbox{#3}{\bfseries\sffamily\scriptsize\textcolor{white}{#1}}}
+ {\textcolor{#3}{\sf\small$\blacktriangleright$\textit{#2}~$\blacktriangleleft$}}
+ }
+\newcommand{\version}{\emph{\scriptsize\id}}
+\definecolor{mscolor}{rgb}{0.1,0.1,0.9}
+\newcommand{\ms}[1]{\nbc{MS}{#1}{mscolor}}
+\newcommand{\nj}[1]{\nbc{NJ}{#1}{scholarpurple}}
+\newcommand{\ks}[1]{\nbc{KS}{#1}{red}}
+\newcommand{\maybe}[1]{\nbc{MAYBE}{#1}{orange}}
+\newcommand{\edit}[2]{
+  \textcolor{gray}{\st{#1}} % Grey out old text
+  \textcolor{mscolor}{#2} % Highlight new text
+}
+% \newcommand{\todo}[1]{
+% {\colorbox{red}{\bfseries\sffamily\scriptsize\textcolor{white}{TODO}}}
+%  {\textcolor{red}{\sf\small\textit{#1}}}
+% }
+% \newcommand{\todo}[1]{}
+
+% Revision highlighting for author response
+\definecolor{revisioncolor}{RGB}{139,0,0} % Dark red/maroon
+\newcommand{\revision}[1]{\textcolor{revisioncolor}{#1}}
+% To disable highlighting later, uncomment the line below:
+\renewcommand{\revision}[1]{#1}
+%%%%%%%%%%%%%%%%%%%%
+
+% stats
+\newcommand{\numrepos}{$10$\xspace}
+\newcommand{\numreposlarge}{$10$\xspace}
+\newcommand{\numproblems}{$4578$\xspace}
+\newcommand{\numproblemslarge}{$10000!$\xspace}
+\newcommand{\numtests}{IDK\xspace}
+\newcommand{\issuelength}{IDK\xspace}
+\newcommand{\goldpatchsize}{IDK\xspace}
+\newcommand{\goldpatchlines}{IDK\xspace}
+\newcommand{\failtopasstests}{IDK\xspace}
+\newcommand{\alltests}{IDK\xspace}
+
+\newcommand{\numtrajectories}{$3321$\xspace}
+\newcommand{\numtrajectoriestasks}{$2048$\xspace}
+
+
+% config
+\newcommand{\smalltextsc}[1]{\textsc{\small #1}}
+\newcommand{\scripttextsc}[1]{\textsc{\scriptsize #1}}
+\newcommand{\tinytextsc}[1]{\textsc{\tiny #1}}
+
+% sysnames
+% \newcommand{\envsysname}{\textsc{R}$\mathbf{2}$\textsc{E-Edits}\xspace}
+% \newcommand{\framework}{\textsc{AgentGym}\xspace}
+\newcommand{\agentsysname}{\textsc{AgentHub}\xspace}
+\newcommand{\sysname}{\envsysname{}\agentsysname{}\xspace}
+\newcommand{\gymname}{\textsc{AgentGym}\xspace}
+% \newcommand{\agentname}{\textsc{R2E-Agent}\xspace}
+\newcommand{\agentname}{\textsc{AgentHub}\xspace}
+\newcommand{\swetext}{software engineering\xspace}
+\newcommand{\swe}{\textsc{Swe}\xspace}
+% \newcommand{\dataset}{Agent-Gym\xspace}
+% \newcommand{\envsysname}{\textsc{AgentGym}\xspace}
+\newcommand{\dataset}{R2E-Gym\xspace}
+\newcommand{\envsysname}{\textsc{R2E-Gym}\xspace}
+% \newcommand{\syngen}{\textsc{SynGen}\xspace}
+\newcommand{\syngen}{\textsc{SweGen}\xspace}
+\newcommand{\scaffold}{AgentHub\xspace}
+
+% 
+\newcommand{\framework}{\envsysname}
+
+
+% codegen
+\newcommand{\benchmarkInstance}{$\gI$}
+\newcommand{\benchmarkDocstring}{$\gD$}
+\newcommand{\benchmarkRepo}{$\gR$}
+\newcommand{\benchmarkHarness}{$\gT$}
+
+
+\newcommand{\model}{SWE-LM\xspace}
+
+
+% general
+\newcommand{\llm}{\textsc{LLM}\xspace}
+\newcommand{\llamafactory}{\textsc{LLaMA-Factory}\xspace}
+\newcommand{\llms}{\textsc{LLMs}\xspace}
+\newcommand{\astree}{\textsc{AST}\xspace}
+\newcommand{\docker}{\textsc{AST}\xspace}
+\newcommand{\github}{\textsc{GitHub}\xspace}
+\newcommand{\stackoverflow}{\textsc{StackOverflow}\xspace}
+\newcommand{\python}{\smalltextsc{Python}\xspace}
+\newcommand{\api}{\smalltextsc{API}\xspace}
+\newcommand{\apis}{\smalltextsc{APIs}\xspace}
+\newcommand{\pycg}{\smalltextsc{PyCG}\xspace}
+\newcommand{\cotprompt}{\smalltextsc{COT}\xspace}
+% \newcommand{\cmark}{\textcolor{teal}{\ding{51}}}%
+% \newcommand{\xmark}{\ding{55}}%
+
+%models
+    %meta 
+    \newcommand{\cllama}{\smalltextsc{CodeLLaMa}\xspace}
+    \newcommand{\cllamashort}{\smalltextsc{CL}\xspace}
+    \newcommand{\cllamaB}[1]{\smalltextsc{CodeLLaMa-#1B}\xspace}
+    %finetunes
+    \newcommand{\wizard}{\smalltextsc{WizardCoder-34B}\xspace}
+    \newcommand{\phind}{\smalltextsc{PhindCode-34B}\xspace}
+    
+    %openai
+    \newcommand{\codedavinci}{\smalltextsc{Code-Davinci-002}\xspace}
+    \newcommand{\gptfamily}{\smalltextsc{GPT}\xspace}
+    \newcommand{\gptthreefiveturbo}{\smalltextsc{GPT-3.5-turbo}\xspace}
+    \newcommand{\gptfour}{\smalltextsc{GPT-4}\xspace}
+    \newcommand{\gptfouro}{\smalltextsc{GPT-4o}\xspace}
+    \newcommand{\gptfourturbo}{\smalltextsc{GPT-4-turbo}\xspace}
+    \newcommand{\oone}{\smalltextsc{O1}\xspace}
+    \newcommand{\oonemini}{\smalltextsc{O1-Mini}\xspace}
+    
+    %deepmind
+    \newcommand{\alphacode}{\smalltextsc{AlphaCode}\xspace}
+    \newcommand{\alphacodeB}[1]{\smalltextsc{AlphaCode-#1B}\xspace}
+    
+    %anthropic
+    \newcommand{\claude}{\smalltextsc{Claude}\xspace}
+    \newcommand{\claudetwo}{\smalltextsc{Claude-2}\xspace}
+    \newcommand{\claudeinstantone}{\smalltextsc{Claude-Instant-1}\xspace}
+    \newcommand{\sonnetthree}{\smalltextsc{Sonnet}\xspace}
+    \newcommand{\sonnetthreefive}{\smalltextsc{Sonnet-3.5}\xspace}
+    \newcommand{\sonnetthreesix}{\smalltextsc{Sonnet-3.5-v2}\xspace}
+    \newcommand{\sonnetthreeseven}{\smalltextsc{Sonnet-3.7}\xspace}
+
+    %google
+    \newcommand{\geminipro}{\smalltextsc{Gemini-Pro}\xspace}
+    \newcommand{\geminiultra}{\smalltextsc{Gemini-Ultra}\xspace}
+    
+    %deepseek
+    \newcommand{\deepseekcode}{\smalltextsc{DeepSeek-Coder}\xspace}
+    \newcommand{\deepseekcodeB}[1]{\smalltextsc{DeepSeek-Coder-#1B}\xspace}
+    
+    %qwen
+    \newcommand{\qwen}{\smalltextsc{Qwen}\xspace}
+    \newcommand{\qwencoder}{\smalltextsc{Qwen-Coder}\xspace}
+
+% datasets
+\newcommand{\thestack}{\smalltextsc{Stack}\xspace}
+
+    % isolated general
+    \newcommand{\humaneval}{\smalltextsc{HumanEval}}
+    \newcommand{\mbpp}{\smalltextsc{MBPP}}
+    \newcommand{\humanevalplus}{\smalltextsc{HumanEval+}}
+
+    % competition
+    \newcommand{\apps}{\smalltextsc{APPS}\xspace}
+    \newcommand{\contests}{\smalltextsc{Code-Contests}\xspace}
+    
+    %% library datasets
+    \newcommand{\dsthousand}{\smalltextsc{DS-1000}}
+    \newcommand{\pandaseval}{\smalltextsc{PandasEval}}
+    \newcommand{\numpyeval}{\smalltextsc{NumpyEval}}
+    \newcommand{\arcade}{\smalltextsc{Arcade}}
+    
+    %% repo completion
+    \newcommand{\repoeval}{\smalltextsc{RepoEval}}
+    \newcommand{\repoevalfunc}{\smalltextsc{RepoEval-Func}}
+    \newcommand{\crosscodeeval}{\smalltextsc{CrossCodeEval}}
+    \newcommand{\repobench}{\smalltextsc{RepoBench}}
+    % \newcommand{\swebench}{\smalltextsc{SWEBench}}
+    \newcommand{\swebench}{{SWE-Bench}}
+    \newcommand{\swebenchlite}{\smalltextsc{SWEBench-Lite}}
+    \newcommand{\swebenchverified}{\smalltextsc{SWEBench-Verified}}
+    \newcommand{\swebv}{\smalltextsc{SWEB-V}}
+    \newcommand{\intercode}{\smalltextsc{InterCode}}
+    \newcommand{\webarena}{\smalltextsc{WebArena}}
+
+    %% ODEX
+    \newcommand{\odex}{\smalltextsc{ODEX}}
+
+% agentic related work
+\newcommand{\codeplan}{\smalltextsc{CodePlan}}
+\newcommand{\codet}{\smalltextsc{CodeT}}
+\newcommand{\lever}{\smalltextsc{LEVER}}
+\newcommand{\speakverify}{\smalltextsc{SpeakVerify}}
+\newcommand{\alphacodesearch}{\smalltextsc{AlphaCode-Search}}
+\newcommand{\funsearch}{\smalltextsc{FunSearch}}
+\newcommand{\reflexion}{\smalltextsc{Reflexion}}
+\newcommand{\alphacodium}{\smalltextsc{AlphaCodium}}
+\newcommand{\parsel}{\smalltextsc{Parsel}}
+\newcommand{\tot}{\smalltextsc{ToT}}
+\newcommand{\react}{\smalltextsc{ReAct}}
+
+\usepackage{xspace} % for automatic spacing (optional)
+\newcommand{\onedot}{.\xspace}
+
+\newcommand{\eg}{\emph{e.g}\onedot}
+\newcommand{\Eg}{\emph{E.g}\onedot}
+\newcommand{\ie}{\emph{i.e}\onedot}
+\newcommand{\Ie}{\emph{I.e}\onedot}
+\newcommand{\cf}{\emph{cf}\onedot}
+\newcommand{\Cf}{\emph{Cf}\onedot}
+\newcommand{\etc}{\emph{etc}\onedot}
+% \newcommand{\vs}{\emph{vs}\onedot}
+\newcommand{\wrt}{w.r.t\onedot}
+\newcommand{\dof}{d.o.f\onedot}
+\newcommand{\iid}{i.i.d\onedot}
+\newcommand{\wolog}{w.l.o.g\onedot}
+\newcommand{\etal}{\emph{et al}\onedot}
+
+% metrics
+\newcommand{\passmetric}[1]{\smalltextsc{Pass@}#1\xspace}
+\newcommand{\bestmetric}[1]{\smalltextsc{Best@}#1\xspace}
+
+% takeaway and open research question macros
+\usepackage{tcolorbox}
+\usepackage{fontawesome5}
+\tcbuselibrary{skins,breakable}
+
+\newtcolorbox{takeaway}[1]{
+    colback=blue!3!white,
+    colframe=blue!40!black,
+    fonttitle=\bfseries,
+    title={\faLightbulb\hspace{0.3em}Takeaway #1},
+    arc=2mm,
+    boxrule=0.5pt,
+    left=5pt,
+    right=5pt,
+    top=2pt,
+    bottom=2pt,
+    before skip=10pt,
+    after skip=10pt
+}
+
+\newtcolorbox{openquestion}[1]{
+    colback=orange!3!white,
+    colframe=orange!60!black,
+    fonttitle=\bfseries,
+    title={\faQuestionCircle\hspace{0.3em}Open Research Question #1},
+    arc=2mm,
+    boxrule=0.5pt,
+    left=5pt,
+    right=5pt,
+    top=2pt,
+    bottom=2pt,
+    before skip=10pt,
+    after skip=10pt
+}

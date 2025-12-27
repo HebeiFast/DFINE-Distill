@@ -1,0 +1,72 @@
+\begin{table}[!ht]
+\centering
+\begin{minipage}[t]{0.325\textwidth}
+\centering
+\scriptsize
+% \footnotesize
+\setlength{\tabcolsep}{0.38mm}{
+\begin{tabular}{lccccc}
+        \toprule
+        \textbf{Enc.~Size} & \textbf{IS}↑ & \textbf{FID}↓ & \textbf{sFID}↓ & \textbf{Pr.}↑ & \textbf{Rc.}↑ \\
+        \midrule
+        PE-B (90M) & 59.6 & 22.5 & 6.23 & 0.63 & 0.60 \\
+        \rowcolor{blue!10} \textbf{+iREPA} & \textbf{73.3} & \textbf{17.5} & \textbf{6.04} & \textbf{0.66} & \textbf{0.62} \\
+        \midrule
+        PE-L (320M) & 48.6 & 28.7 & 6.53 & 0.59 & 0.60 \\
+        \rowcolor{blue!10} \textbf{+iREPA} & \textbf{76.3} & \textbf{17.6} & \textbf{6.36} & \textbf{0.65} & \textbf{0.61} \\
+        \midrule
+        PE-G (1.88B) & 42.7 & 32.3 & 6.70 & 0.57 & 0.59 \\
+        \rowcolor{blue!10} \textbf{+iREPA} & \textbf{70.8} & \textbf{19.5} & \textbf{6.35} & \textbf{0.64} & \textbf{0.61} \\
+        \bottomrule
+\end{tabular}
+}
+\subcaption{Vision Encoder size}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.325\textwidth}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{0.38mm}{
+\begin{tabular}{lccccc}
+        \toprule
+        \textbf{Model Size} & \textbf{IS}↑ & \textbf{FID}↓ & \textbf{sFID}↓ & \textbf{Pr.}↑ & \textbf{Rc.}↑ \\
+        \midrule
+        SiT-B & 27.5 & 49.50 & 7.00 & 0.46 & 0.59 \\
+        \rowcolor{green!10} \textbf{+iREPA} & \textbf{34.1} & \textbf{43.37} & \text{7.87} & \textbf{0.50} & \textbf{0.60} \\
+        \midrule
+        SiT-L & 55.7 & 24.10 & 6.25 & 0.62 & 0.60 \\
+        \rowcolor{green!10} \textbf{+iREPA} & \textbf{66.9} & \textbf{20.28} & \textbf{6.14} & \textbf{0.63} & \textbf{0.62} \\
+        \midrule
+        SiT-XL & 70.3 & 19.06 & 5.83 & 0.65 & 0.61 \\
+        \rowcolor{green!10} \textbf{+iREPA} & \textbf{77.9} & \textbf{16.96} & \text{6.26} & \textbf{0.66} & \textbf{0.61} \\
+        \bottomrule
+\end{tabular}
+}
+\subcaption{Model size}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.325\textwidth}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{0.38mm}{
+\begin{tabular}{lccccc}
+        \toprule
+        \textbf{Aln. Depth} & \textbf{IS}↑ & \textbf{FID}↓ & \textbf{sFID}↓ & \textbf{Pr.}↑ & \textbf{Rc.}↑ \\
+        \midrule
+        Layer 4 & 28.1 & 49.0 & 6.83 & 0.46 & 0.60 \\
+        \rowcolor{cyan!10} \textbf{+iREPA} & \textbf{41.7} & \textbf{36.0} & \textbf{6.61} & \textbf{0.52} & \textbf{0.62} \\
+        \midrule
+        Layer 6 & 26.9 & 50.6 & 7.00 & 0.46 & 0.59 \\
+        \rowcolor{cyan!10} \textbf{+iREPA} & \textbf{42.4} & \textbf{35.3} & \textbf{6.90} & \textbf{0.53} & \textbf{0.62} \\
+        \midrule
+        Layer 8 & 24.7 & 54.8 & 7.35 & 0.44 & 0.58 \\
+        \rowcolor{cyan!10} \textbf{+iREPA} & \textbf{38.3} & \textbf{38.9} & \textbf{7.19} & \textbf{0.51} & \textbf{0.62} \\
+        \bottomrule
+\end{tabular}
+}
+\subcaption{Encoder depth (SiT-B/2)}
+\end{minipage}
+\vskip -0.1in
+\caption{\textbf{Variation in training settings.} We find that iREPA leads to consistent gains over baseline REPA across diverse training settings. Unless otherwise specified all results are reported using Dinov2 as encoder, SiTXL/2, 100K steps and vanilla-REPA as baseline.}
+\label{tab:model_encoder_depth}
+\end{table}
